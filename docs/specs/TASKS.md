@@ -41,7 +41,7 @@
 3. **数组比较**：从索引 0 开始逐项比较；公共索引递归，较长 Before 多出的索引标记 removed，较长 After 多出的索引标记 added；不做 LCS/主键匹配/移动检测。
 4. **类型与标量规则**：严格区分 object、array、string、number、boolean、null；类型不同在当前位置记为 typeChanged，同时保留旧/新类型和旧/新值；同类型标量沿用 JavaScript `===`，不归一化字符串、不做 Unicode 处理，`null` 是普通值，不等同于缺失。
 5. **增删子树**：整棵对象/数组 added 或 removed 时，对其内部路径递归生成同一 added/removed 状态并保留对应一侧的值；removed 保留旧值，added 保留新值。
-6. **模型字段**：每个模型节点至少包含路径、键、直接状态、旧/新值与类型、`hasChanges`、`isDerived`、直接计数和子树计数；摘要统计直接差异节点及 added/removed/changed/typeChanged 分类，不把仅因后代变化而保留的父节点计入差异数。
+6. **模型字段**：每个模型节点至少包含路径、键、直接状态、旧/新值与类型、`hasChanges`、`isDerived`、直接计数和子树计数；摘要统计直接差异节点及 added/removed/changed/typeChanged 分类时，整棵 added/removed 子树只按最外层容器计 1 次，其后代不重复计数，不把仅因后代变化而保留的父节点计入差异数。
 7. **键序回归**：模型层明确保证“相同语义值、不同对象键顺序”得到零差异，`/user` 等仅作为祖先后代的节点带 `isDerived`/`hasChanges` 但不改变其直接状态与计数。
 
 #### 验证方法与完成标准
@@ -60,7 +60,7 @@ pnpm --filter jsoncrack-react lint
   - `type-null` 素材得到 `/id` typeChanged（旧类型 number、新类型 string，旧值 `1`、新值 `"1"`）及 `/optional` removed（旧值 `null`）。
   - `scalar-equality` 素材中 `/sameNumber`、`/negativeZero`、`/largeInteger`、`/highPrecision` 不报差异；`/case`、`/spaces`、`/unicode`、`/tinyChange` 报 changed。
   - `array-index` 素材得到 `/0`、`/1` changed 和 `/2` added，直接差异 3；`array-object` 素材得到 `/0/name` changed、`/1` 不变、`/2` added。
-  - `whole-container` 素材中 `removedObject`、`removedArray` 及其后代全部为 removed，`addedObject`、`addedArray` 及其后代全部为 added，`/keep` 为 unchanged。
+  - `whole-container` 素材中 `removedObject`、`removedArray` 及其后代全部为 removed，`addedObject`、`addedArray` 及其后代全部为 added，`/keep` 为 unchanged；差异总数只按最外层容器计，4 个容器各 1 处，共 4 处。
   - `duplicate-keys` 素材解析为与 After 相同且差异为 0；`invalid-comment.json`、`invalid-trailing-comma.json` 返回解析错误。
 - 完成标准：以上断言全部通过；共享模块无 React/网页端 UI 或 store 依赖；没有为比较规则增加切换开关或归一化逻辑。
 
@@ -112,7 +112,7 @@ pnpm --filter jsoncrack-react lint
 ```
 
 - 必须核对：
-  - `whole-container` 映射保留所有 removed 路径/旧值，以及所有 added 路径/新值；`/keep` 不产生差异元数据。
+  - `whole-container` 映射保留所有 removed 路径/旧值，以及所有 added 路径/新值；`/keep` 不产生差异元数据；摘要差异总数只按最外层容器计，共 4 处。
   - `edge-state` 映射中父节点自身无直接变化，但指向 `/child` 的连线状态为 changed。
   - `same.json`/`key-order-after.json` 的模型映射结果不含任何 added/removed/changed/typeChanged 元数据（键序忽略在映射层不被破坏）。
   - `node-limit-under-*` 完整合并图节点数为 1999，`node-limit-over-*` 为 2001；合成 2000 节点边界允许通过；先筛选再统计不能绕过上限。
@@ -211,7 +211,7 @@ pnpm dev:www
 
 #### 实现要点
 
-1. **差异摘要**：从模型直接汇总 added、removed、changed、typeChanged 与总数；派生祖先不计入差异数；摘要与图/树使用同一模型结果。
+1. **差异摘要**：从模型直接汇总 added、removed、changed、typeChanged 与总数；整棵 added/removed 子树只按最外层容器计 1 次，其后代不重复计数；派生祖先不计入差异数；摘要与图/树使用同一模型结果。
 2. **“只看变化”**：开关默认开启，状态只在当前页面内存；开启时画布与树形视图都只保留差异项及必要祖先，隐藏未变化内容；关闭时两者都展示完整内容；节点上限始终先按完整合并图判断。
 3. **视图切换**：默认 Diff 画布；树形视图可选、非默认；树形视图使用独立的只读展示，沿用同一套颜色、旧/新值、旧/新类型和派生祖先规则，不提供点击、悬停、弹窗、复制或定位。
 4. **图例与非颜色辨识**：画布提供覆盖新增、删除、修改、类型变化的图例；每个状态除颜色外同时使用文字或符号（如 `+`、`-`、`~`、`Δ`），删除节点保持红色与虚线，类型变化同时标明旧/新类型，修改显示旧值 → 新值。
@@ -299,7 +299,7 @@ pnpm dev:www
 | AC-006 | REQ-006、REQ-010 | TASK-01、TASK-02、TASK-04 | `/id` 类型变化；`/optional` removed 保留 `null` 旧值。 |
 | AC-007 | REQ-007、REQ-031 | TASK-01、TASK-04 | 数值等价/`-0`/大整数/高精度按 JS 行为；字符串边界不归一化；无规则切换开关。 |
 | AC-008 | REQ-008 | TASK-01、TASK-02、TASK-04 | 数组按索引比较；数组对象内部继续比较；不报告移动。 |
-| AC-009 | REQ-009、REQ-010 | TASK-01、TASK-02、TASK-04 | 整棵容器及内部路径 added/removed 状态和旧/新值均保留。 |
+| AC-009 | REQ-009、REQ-010 | TASK-01、TASK-02、TASK-04 | 整棵容器及内部路径 added/removed 状态和旧/新值均保留；差异总数只按最外层容器计，共 4 处。 |
 | AC-010 | REQ-030、REQ-033 | TASK-03、TASK-04 | 单侧错误指明 Before/After；首次错误空状态；已有有效结果时保留上次结果；恢复比较；无重试/中断/部分结果。 |
 | AC-011 | REQ-009、REQ-011、REQ-028 | TASK-02、TASK-04 | 桌面双输入并排；默认合并差异画布；树形可选非默认；不修改原始 JSON。 |
 | AC-012 | REQ-009、REQ-023、REQ-010 | TASK-02、TASK-04 | 新增/删除/修改/类型变化视觉编码、旧新值、连线随子节点状态、图例和不支持点击。 |

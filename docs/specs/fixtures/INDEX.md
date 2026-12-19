@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | 手算嵌套案例 | `nested-before.json`、`nested-after.json` | Before 为 `{"user":{"name":"Lin","age":20},"active":true}`，After 为 `{"user":{"name":"Lin","age":21},"role":"student"}`；预期 `/user/age` changed、`/active` removed、`/role` added；`/user` 本身无变化但不计入差异数；直接差异 3 处；仅看变化时保留 `/user`、隐藏 `/user/name`。 | AC-001、AC-015、AC-022 |
 | 相同输入、空白与键顺序 | `same.json`、`whitespace-after.json`、`key-order-after.json` | 三份文件语义相同；`whitespace-after.json` 仅改变缩进/换行/空白；`key-order-after.json` 改变根对象和 `user` 对象键顺序。两两比较差异数均为 0。 | AC-004、AC-005、AC-024 |
-| 整棵对象/数组增删 | `whole-container-before.json`、`whole-container-after.json` | Before 含 `removedObject`、`removedArray`，After 含 `addedObject`、`addedArray`；核对容器根节点及内部子节点的 added/removed 与旧/新值，不限定差异总数。 | AC-009 |
+| 整棵对象/数组增删 | `whole-container-before.json`、`whole-container-after.json` | Before 含 `removedObject`、`removedArray`，After 含 `addedObject`、`addedArray`；核对容器根节点及内部子节点的 added/removed 与旧/新值；差异总数只按最外层容器计，4 个容器各 1 处，共 4 处。 | AC-009 |
 | 数组按索引比较 | `array-index-before.json`、`array-index-after.json` | `[10,20]` 与 `[5,10,20]`；预期 `/0` changed（10→5）、`/1` changed（20→10）、`/2` added（20），直接差异 3 处，不报告移动。 | AC-008 |
 | 数组对象元素 | `array-object-before.json`、`array-object-after.json` | 数组元素内对象按同一规则比较；预期 `/0/name` changed（A→A2）、`/1` 不变、`/2` added（id 3, name C），不报告移动。 | AC-008 |
 | 类型变化与 null | `type-null-before.json`、`type-null-after.json` | Before `{"id":1,"optional":null}`，After `{"id":"1"}`；预期 `/id` 类型变化（number→string），`/optional` removed 并保留旧值 `null`；`null` 不等同于路径不存在。 | AC-006、AC-010 |

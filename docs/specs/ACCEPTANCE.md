@@ -116,7 +116,7 @@
 - **Then**：
   - 删除侧：`/removedObject`、`/removedObject/label`、`/removedObject/items`、`/removedObject/items/0`、`/removedObject/items/1`、`/removedArray`、`/removedArray/0`、`/removedArray/1` 均显示 removed，并保留各节点旧值。
   - 新增侧：`/addedObject`、`/addedObject/label`、`/addedObject/items`、`/addedObject/items/0`、`/addedObject/items/1`、`/addedArray`、`/addedArray/0`、`/addedArray/1` 均显示 added，并展示新值。
-  - `/keep` 为 unchanged；本案例不额外限定差异总数，只核对上述路径及内部子节点的状态和值。
+  - `/keep` 为 unchanged；差异总数只按最外层容器计，`/removedObject`、`/removedArray`、`/addedObject`、`/addedArray` 各计 1 处，共 4 处。内部子节点仍逐一显示 added/removed 状态和值，但不重复计入差异总数。
 
 #### AC-010 非法输入、保留上次有效结果与恢复比较
 

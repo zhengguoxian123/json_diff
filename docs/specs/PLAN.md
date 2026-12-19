@@ -66,7 +66,7 @@ After 文本/文件 ──┘             │
   - 严格 JSON 解析：使用 `JSON.parse` 语义，重复键后值覆盖前值，注释和尾随逗号直接报错；不调用 `contentToJson`，因此不会接受或转换 YAML/XML/CSV。
   - 对象按键集合比较，任意嵌套层级忽略键顺序；数组从索引 0 逐项比较，不做元素对齐或移动检测。
   - 严格区分 object、array、string、number、boolean、null；类型不同记录为类型变化并保留旧/新类型与值；数值按 JavaScript 数值语义和 `===` 比较，不做字符串归一化。
-  - 节点记录路径、直接状态（unchanged/added/removed/changed/typeChanged）、旧值/新值、旧类型/新类型；派生的 `hasChanges`/`isDerived` 表示“自身无直接变化但有变化后代”；同时保存直接计数与子树计数，摘要只统计直接差异节点。
+  - 节点记录路径、直接状态（unchanged/added/removed/changed/typeChanged）、旧值/新值、旧类型/新类型；派生的 `hasChanges`/`isDerived` 表示“自身无直接变化但有变化后代”；同时保存直接计数与子树计数；摘要统计直接差异节点时，整棵 added/removed 子树只按最外层容器计 1 次，其后代不重复计数。
   - 对 added/removed 容器展开内部路径并让后代保持对应的 added/removed 状态与对应一侧的值，确保整棵新增/删除子树都能被映射和核对。
   - 提供只读的“仅看变化”可见路径计算：保留所有直接差异节点及其到根的祖先，隐藏其余 unchanged 节点；开关关闭时返回完整模型。
   - 提供可注入时钟/调度器的超时控制函数，供网页端 Worker 适配层复用和确定性测试使用。
