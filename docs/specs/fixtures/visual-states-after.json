@@ -1,0 +1,10 @@
+{
+  "unchanged": "same",
+  "changed": 2,
+  "added": "new",
+  "typeChange": "1",
+  "nested": {
+    "stable": "same",
+    "changedChild": "after"
+  }
+}
