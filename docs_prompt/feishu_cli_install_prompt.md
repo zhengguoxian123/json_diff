@@ -1,0 +1,1 @@
+请阅读 https://open.feishu.cn/document/mcp_open_tools/feishu-cli-let-ai-actually-do-your-work-in-feishu，按文档在本机自助安装飞书 CLI 对应的 Skill。安装完成后，给出授权链接，由我手动完成授权。
