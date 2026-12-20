@@ -297,6 +297,25 @@ check("nested fixture yields three direct differences and derived /user", () => 
   );
 });
 
+check("diff graph node widths fit rendered diff text", () => {
+  const graph = mapDiffToGraph(compareJsonValues([10, 20], [5, 10, 20]));
+  const firstNode = graphNodeAt(graph, "/0");
+  const secondNode = graphNodeAt(graph, "/1");
+  const addedNode = graphNodeAt(graph, "/2");
+
+  assert.equal(firstNode.diffStatus, "changed");
+  assert.equal(secondNode.diffStatus, "changed");
+  assert.equal(addedNode.diffStatus, "added");
+  assert.equal(firstNode.width >= "10 → 5".length * 8 + 24, true);
+  assert.equal(secondNode.width >= "20 → 10".length * 8 + 24, true);
+  assert.equal(addedNode.width >= 45, true);
+
+  const visual = mappedFixtures("visual-states-before.json", "visual-states-after.json");
+  const nestedNode = graphNodeAt(visual.graph, "/nested");
+  const changedObjectLine = 'changedChild: "before" → "after"';
+  assert.equal(nestedNode.width >= changedObjectLine.length * 8 + 24, true);
+});
+
 check("type-null fixture reports typeChanged /id and removed /optional with null", () => {
   const model = diffFixtures("type-null-before.json", "type-null-after.json");
 

@@ -116,6 +116,16 @@ export const Navbar = () => {
               </Button>
             </Menu.Target>
             <Menu.Dropdown maw={300} bg="white">
+              <StyledMenuItem component={Link} prefetch={false} href="/diff">
+                <Stack gap="2">
+                  <Text c="black" size="sm" fw={600}>
+                    JSON Diff
+                  </Text>
+                  <Text size="xs" c="gray.6" lineClamp={2}>
+                    Compare two JSON documents and highlight the differences locally.
+                  </Text>
+                </Stack>
+              </StyledMenuItem>
               <StyledMenuItem component={Link} prefetch={false} href="/converter/json-to-yaml">
                 <Stack gap="2">
                   <Text c="black" size="sm" fw={600}>

@@ -1,4 +1,5 @@
 import type { JSONPath } from "jsonc-parser";
+import { getDiffDisplayText } from "../components/nodeStyles";
 import type { EdgeData, GraphData, NodeData, NodeRow } from "../types";
 import { calculateNodeSize } from "../utils/calculateNodeSize";
 import type { DiffModel, DiffNode, DiffStatus, JsonValue, JsonValueType } from "./types";
@@ -84,6 +85,8 @@ function getDiffMetadata(node: DiffNode): {
 }
 
 function getRowDisplayValue(row: NodeRow): string {
+  const diffText = getDiffDisplayText(row);
+  if (diffText !== null) return diffText;
   if (row.type === "object") return `{${row.childrenCount ?? 0} keys}`;
   if (row.type === "array") return `[${row.childrenCount ?? 0} items]`;
   if (row.value === null) return "null";
@@ -153,7 +156,7 @@ function createLeafNode(
     type: getRowType(node),
     ...getDiffMetadata(node),
   };
-  const size = calculateNodeSize(row.value as string | number);
+  const size = calculateNodeSize(getRowDisplayValue(row));
   const createdNode = createNodeData(context, {
     text: [row],
     width: size.width,
