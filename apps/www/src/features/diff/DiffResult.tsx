@@ -2,7 +2,10 @@ import React from "react";
 import dynamic from "next/dynamic";
 import { Loader } from "@mantine/core";
 import type { DiffModel } from "jsoncrack-react";
+import { DiffLegend } from "./DiffLegend";
 import { DiffLimitExceeded } from "./DiffLimitExceeded";
+import { DiffSummary } from "./DiffSummary";
+import { DiffTreeView } from "./DiffTreeView";
 import { getStageLabel } from "./messages";
 import { getGlobalErrorMessage, getSideErrorMessage } from "./state";
 import {
@@ -13,12 +16,19 @@ import {
   EmptyTitle,
   FieldError,
   LoadingRow,
+  OnlyChangesButton,
   ResultBody,
   ResultHeader,
   ResultSection,
+  ResultToolbar,
   ResultTitle,
   StaleNotice,
   StatusBadge,
+  SwitchThumb,
+  SwitchTrack,
+  ToggleStateText,
+  ViewOption,
+  ViewSwitch,
 } from "./styles";
 import type { DiffComparisonStatus, DiffError, DiffNodeLimit, DiffStage } from "./types";
 
@@ -45,7 +55,12 @@ const getBadge = (
   if (limit) return { label: "Node limit exceeded", tone: "error" };
   if (status === "running") return { label: "Comparing", tone: "running" };
   if (error) return { label: "Failed", tone: "error" };
-  if (model) return { label: "Ready", tone: "success" };
+  if (model) {
+    return {
+      label: model.summary.total === 0 ? "No differences" : "Ready",
+      tone: "success",
+    };
+  }
   return { label: "Idle", tone: "idle" };
 };
 
@@ -57,6 +72,8 @@ export const DiffResult = ({
   limit,
   maxRenderableNodes,
 }: DiffResultProps) => {
+  const [viewMode, setViewMode] = React.useState<"canvas" | "tree">("canvas");
+  const [onlyChanges, setOnlyChanges] = React.useState(true);
   const badge = getBadge(model, status, error, limit);
   const globalError = getGlobalErrorMessage(error);
   const beforeError = getSideErrorMessage(error, "before");
@@ -96,17 +113,71 @@ export const DiffResult = ({
               </FieldError>
             ) : null}
 
-            <CanvasFrame data-testid="diff-graph">
-              <DiffGraph
-                model={model}
-                maxRenderableNodes={maxRenderableNodes}
-                theme="light"
-                layoutDirection="RIGHT"
-                showGrid
-                centerOnLayout
-                style={{ height: "100%" }}
-              />
-            </CanvasFrame>
+            <ResultToolbar>
+              <ViewSwitch role="group" aria-label="Result view">
+                <ViewOption
+                  type="button"
+                  $active={viewMode === "canvas"}
+                  aria-pressed={viewMode === "canvas"}
+                  data-testid="diff-view-canvas"
+                  onClick={() => setViewMode("canvas")}
+                >
+                  Canvas
+                </ViewOption>
+                <ViewOption
+                  type="button"
+                  $active={viewMode === "tree"}
+                  aria-pressed={viewMode === "tree"}
+                  data-testid="diff-view-tree"
+                  onClick={() => setViewMode("tree")}
+                >
+                  Tree
+                </ViewOption>
+              </ViewSwitch>
+              <OnlyChangesButton
+                type="button"
+                role="switch"
+                aria-checked={onlyChanges}
+                data-testid="only-changes-toggle"
+                onClick={() => setOnlyChanges(current => !current)}
+              >
+                <SwitchTrack $checked={onlyChanges} aria-hidden="true">
+                  <SwitchThumb $checked={onlyChanges} />
+                </SwitchTrack>
+                <span>Only changes</span>
+                <ToggleStateText data-testid="only-changes-state">
+                  {onlyChanges ? "On" : "Off"}
+                </ToggleStateText>
+              </OnlyChangesButton>
+            </ResultToolbar>
+
+            <DiffSummary summary={model.summary} />
+            <DiffLegend />
+
+            {onlyChanges && model.summary.total === 0 ? (
+              <EmptyState data-testid="diff-no-changes">
+                <EmptyTitle>No differences found</EmptyTitle>
+                <EmptyText>
+                  Before and After JSON are semantically equal. Turn off &quot;Only changes&quot; to
+                  inspect the full content.
+                </EmptyText>
+              </EmptyState>
+            ) : viewMode === "canvas" ? (
+              <CanvasFrame data-testid="diff-graph">
+                <DiffGraph
+                  model={model}
+                  onlyChanges={onlyChanges}
+                  maxRenderableNodes={maxRenderableNodes}
+                  theme="light"
+                  layoutDirection="RIGHT"
+                  showGrid
+                  centerOnLayout
+                  style={{ height: "100%" }}
+                />
+              </CanvasFrame>
+            ) : (
+              <DiffTreeView model={model} onlyChanges={onlyChanges} />
+            )}
           </>
         ) : status === "running" ? (
           <LoadingRow data-testid="diff-loading" aria-live="polite">

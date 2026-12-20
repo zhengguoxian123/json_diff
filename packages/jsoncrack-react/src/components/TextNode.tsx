@@ -1,4 +1,5 @@
 import React from "react";
+import type { DiffStatus } from "../diff/types";
 import type { NodeData } from "../types";
 import styles from "./Node.module.css";
 import { TextRenderer } from "./TextRenderer";
@@ -16,6 +17,14 @@ type TextNodeProps = {
   diffMode?: boolean;
 };
 
+const getDiffStatusSymbol = (status?: DiffStatus): string => {
+  if (status === "added") return "+";
+  if (status === "removed") return "-";
+  if (status === "changed") return "~";
+  if (status === "typeChanged") return "Δ";
+  return "";
+};
+
 const TextNodeBase = ({ node, x, y, diffMode = false }: TextNodeProps) => {
   const { text, width, height } = node;
   const firstRow = text[0];
@@ -27,6 +36,7 @@ const TextNodeBase = ({ node, x, y, diffMode = false }: TextNodeProps) => {
   const displayValue = diffText ?? value;
   const diffStatus = diffMode ? (node.diffStatus ?? "unchanged") : "unchanged";
   const hasDiffStatus = diffStatus !== "unchanged";
+  const diffSymbol = hasDiffStatus ? getDiffStatusSymbol(diffStatus) : "";
   const statusColor = hasDiffStatus ? getDiffStatusColor(diffStatus) : undefined;
 
   return (
@@ -43,6 +53,9 @@ const TextNodeBase = ({ node, x, y, diffMode = false }: TextNodeProps) => {
         data-x={x}
         data-y={y}
         data-key={JSON.stringify(text)}
+        data-diff-status={diffMode ? diffStatus : undefined}
+        data-diff-path={diffMode ? node.diffPath : undefined}
+        data-has-diff-descendant={diffMode && node.hasDiffDescendant ? "true" : undefined}
       >
         <span
           className={styles.key}
@@ -54,6 +67,7 @@ const TextNodeBase = ({ node, x, y, diffMode = false }: TextNodeProps) => {
             }),
           }}
         >
+          {diffSymbol ? <span className={styles.statusSymbol}>{diffSymbol}</span> : null}
           <TextRenderer disableLinks={diffMode}>{displayValue}</TextRenderer>
         </span>
       </span>

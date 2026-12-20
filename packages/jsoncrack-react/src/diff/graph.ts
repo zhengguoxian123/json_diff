@@ -93,6 +93,23 @@ function getRowDisplayValue(row: NodeRow): string {
   return `${row.value}`;
 }
 
+function getDiffStatusSymbol(status?: DiffStatus): string {
+  if (status === "added") return "+";
+  if (status === "removed") return "-";
+  if (status === "changed") return "~";
+  if (status === "typeChanged") return "Δ";
+  return "";
+}
+
+function getStatusPrefix(status?: DiffStatus): string {
+  const symbol = getDiffStatusSymbol(status);
+  return symbol ? `${symbol} ` : "";
+}
+
+function getSizedValueText(row: NodeRow): string {
+  return `${getStatusPrefix(row.diffStatus)}${getRowDisplayValue(row)}`;
+}
+
 function updateNodeSize(node: NodeData): void {
   if (node.text.length === 0) {
     const size = calculateNodeSize("");
@@ -103,7 +120,11 @@ function updateNodeSize(node: NodeData): void {
 
   if (node.text.some(row => row.key !== null)) {
     const displayText = node.text.map(
-      row => [row.key ?? "", getRowDisplayValue(row)] as [string, string]
+      row =>
+        [`${getStatusPrefix(row.diffStatus)}${row.key ?? ""}`, getRowDisplayValue(row)] as [
+          string,
+          string,
+        ]
     );
     const size = calculateNodeSize(displayText);
     node.width = size.width;
@@ -111,7 +132,7 @@ function updateNodeSize(node: NodeData): void {
     return;
   }
 
-  const size = calculateNodeSize(getRowDisplayValue(node.text[0]));
+  const size = calculateNodeSize(getSizedValueText(node.text[0]));
   node.width = size.width;
   node.height = size.height;
 }
@@ -156,7 +177,7 @@ function createLeafNode(
     type: getRowType(node),
     ...getDiffMetadata(node),
   };
-  const size = calculateNodeSize(getRowDisplayValue(row));
+  const size = calculateNodeSize(getSizedValueText(row));
   const createdNode = createNodeData(context, {
     text: [row],
     width: size.width,
@@ -186,7 +207,7 @@ function createArrayNode(
     childrenCount,
     ...getDiffMetadata(node),
   };
-  const size = calculateNodeSize(summary);
+  const size = calculateNodeSize(`${getStatusPrefix(node.status)}${summary}`);
   const createdNode = createNodeData(context, {
     text: [summaryRow],
     width: size.width,
@@ -363,20 +384,25 @@ export function filterDiffGraph(graph: GraphData, visiblePaths: ReadonlySet<stri
 
   const nodes = graph.nodes
     .filter(node => visibleNodeIds.has(node.id))
-    .map(node => ({
-      ...node,
-      text: node.text
-        .filter(row => row.diffPath === undefined || visiblePaths.has(row.diffPath))
-        .map(row => {
-          if (!row.to) return { ...row };
+    .map(node => {
+      const nextNode: NodeData = {
+        ...node,
+        text: node.text
+          .filter(row => row.diffPath === undefined || visiblePaths.has(row.diffPath))
+          .map(row => {
+            if (!row.to) return { ...row };
 
-          const visibleTargets = row.to.filter(id => visibleNodeIds.has(id));
-          return {
-            ...row,
-            to: visibleTargets.length > 0 ? visibleTargets : undefined,
-          };
-        }),
-    }));
+            const visibleTargets = row.to.filter(id => visibleNodeIds.has(id));
+            return {
+              ...row,
+              to: visibleTargets.length > 0 ? visibleTargets : undefined,
+            };
+          }),
+      };
+
+      updateNodeSize(nextNode);
+      return nextNode;
+    });
   const edges = graph.edges
     .filter(edge => visibleNodeIds.has(edge.from) && visibleNodeIds.has(edge.to))
     .map(edge => ({ ...edge }));

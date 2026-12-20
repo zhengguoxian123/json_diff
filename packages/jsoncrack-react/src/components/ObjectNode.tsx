@@ -1,4 +1,5 @@
 import React from "react";
+import type { DiffStatus } from "../diff/types";
 import type { NodeData } from "../types";
 import styles from "./Node.module.css";
 import { TextRenderer } from "./TextRenderer";
@@ -26,10 +27,19 @@ type RowProps = {
 
 const ROW_HEIGHT = 30;
 
+const getDiffStatusSymbol = (status?: DiffStatus): string => {
+  if (status === "added") return "+";
+  if (status === "removed") return "-";
+  if (status === "changed") return "~";
+  if (status === "typeChanged") return "Δ";
+  return "";
+};
+
 const Row = ({ row, x, y, index, diffMode }: RowProps) => {
   const rowPosition = index * ROW_HEIGHT;
   const diffStatus = diffMode ? (row.diffStatus ?? "unchanged") : "unchanged";
   const hasDiffStatus = diffStatus !== "unchanged";
+  const diffSymbol = hasDiffStatus ? getDiffStatusSymbol(diffStatus) : "";
   const statusColor = hasDiffStatus ? getDiffStatusColor(diffStatus) : undefined;
 
   const getRowText = () => {
@@ -58,7 +68,11 @@ const Row = ({ row, x, y, index, diffMode }: RowProps) => {
       data-key={`${row.key}: ${row.value}`}
       data-x={x}
       data-y={y + rowPosition}
+      data-diff-status={diffMode ? diffStatus : undefined}
+      data-diff-path={diffMode ? row.diffPath : undefined}
+      data-has-diff-descendant={diffMode && row.hasDiffDescendant ? "true" : undefined}
     >
+      {diffSymbol ? <span className={styles.statusSymbol}>{diffSymbol}</span> : null}
       <span
         className={styles.key}
         style={{
@@ -80,6 +94,9 @@ const ObjectNodeBase = ({ node, x, y, diffMode = false }: ObjectNodeProps) => (
     height={node.height}
     x={0}
     y={0}
+    data-diff-status={diffMode ? (node.diffStatus ?? "unchanged") : undefined}
+    data-diff-path={diffMode ? node.diffPath : undefined}
+    data-has-diff-descendant={diffMode && node.hasDiffDescendant ? "true" : undefined}
   >
     {node.text.map((row, index) => (
       <Row key={`${node.id}-${index}`} row={row} x={x} y={y} index={index} diffMode={diffMode} />
