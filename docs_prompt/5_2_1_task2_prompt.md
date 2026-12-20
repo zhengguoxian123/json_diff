@@ -1,0 +1,11 @@
+请阅读 docs/specs/TASKS.md 的 §2「TASK-02」、§4（Draft/Deferred 边界），以及 docs/specs/PLAN.md §5.3(明确保持不动)，并按 TASK-02「输入」查阅 SPEC.md、ACCEPTANCE.md、PLAN.md、fixtures/INDEX.md 和相关固定素材，以及已实现的 packages/jsoncrack-react/src/diff/** 和 scripts/check-diff.ts。
+
+请**只完成 TASK-02(合并图映射与共享画布适配)**，严格遵守允许改动范围、禁止改动清单与完成标准，不引入任何新依赖或测试框架；状态标记的最终文字/符号样式留给 TASK-04，节点点击详情与 apps/** 界面改动本轮不做。本轮以 packages/jsoncrack-react/scripts/check-diff.ts 替代 test/diff-graph.test.mjs 作为新增验证入口；TASK-02 原允许范围相应增加该文件。
+
+额外补充四点源码约束：
+1. 保持无 React 子入口（依据 REQ-020 / AC-023、PLAN §4.2、§4.3 及 §7 风险表）：纯逻辑的合并图映射、可见集计算与上限判定从 packages/jsoncrack-react/src/diff/index.ts（"./diff"）导出；带 React 的 DiffGraph.tsx 只能从主入口 src/index.ts（"."）导出，严禁进入 src/diff/index.ts，确保 dist/diff.js 保持零 React 依赖。
+2. 对齐节点口径与组件透传：节点口径以 docs/specs/ACCEPTANCE.md §1.1 与 docs/specs/fixtures/INDEX.md 为准，对象属性行结构见 docs/specs/PLAN.md §4.3 和 docs/specs/TASKS.md §2 TASK-02。对象标量属性作为父节点 NodeData.text 中的 NodeRow 行，不单独成节点；合并图节点数 = Before 侧节点数 + 仅 After 独有的 added 节点数。给 NodeData 与 NodeRow 新增可选差异状态及 hasDiffDescendant 字段，不改变既有字段语义；在 CustomNode.tsx、ObjectNode.tsx、TextNode.tsx 透传可选状态时，统一从 nodeProps.properties 取完整 NodeData，并同步更新 ObjectNode.tsx / TextNode.tsx 的 propsAreEqual，确保不传差异字段时行为与改动前完全一致。如边状态记录在 EdgeData 上，同样只新增可选 Diff 元数据，不改变既有字段语义。
+3. 节点上限完全参数化（覆盖 TASK-02 实现要点第 4 条中 SUPPORTED_LIMIT 与 1500 回退的表述）：合并图映射函数与 DiffGraph 的上限数值必须由参数显式传入，共享包内不硬编码默认值、不读取环境变量；节点计数必须计入 removed 节点。用现有 node-limit-under-*（合并图 1999 节点）与 node-limit-over-*（合并图 2001 节点）在显式上限 2000 下验证。
+4. 增量扩展 packages/jsoncrack-react/scripts/check-diff.ts：保留 TASK-01 现有全部断言，继续直接导入构建产物 ../dist/diff.js，且只用 Node 原生可运行语法。新增合并图节点/边断言（整棵增删子树保留、以及“只看变化”可见集）和显式传参上限 2000 的断言（2000 边界正常、1999 正常、2001 超限，以及含 removed 的超限样本）。使用 nested-*、whole-container-*、visual-states-* 等仓库内素材名。断言预期直接取自 docs/specs/fixtures/INDEX.md 与 docs/specs/ACCEPTANCE.md，不要调用待测逻辑生成期望。
+
+完成后按顺序跑通：pnpm --filter jsoncrack-react lint、pnpm --filter jsoncrack-react build、node packages/jsoncrack-react/scripts/check-diff.ts，并附上 git diff --stat、git status --short --untracked-files=all 和命令实测输出。
