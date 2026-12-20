@@ -1,0 +1,1 @@
+用飞书MCP读取这篇需求笔记：https://my.feishu.cn/wiki/TMvww5IMRiiP63kd3QFc6lvhnfh。如果是知识库链接，先解析节点拿到文档ID,再读取正文。把读到的正文原样保存到docs/specs/sources/requirement-note.md，不要总结，也不要改写。完成后告诉我：调用了那些工具、各自返回了什么、文件写在那里，以及文档标题和读取时间。读取失败就返回具体错误，不要猜测内容。

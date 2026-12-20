@@ -1,0 +1,8 @@
+{
+  "keep": true,
+  "addedObject": {
+    "label": "new",
+    "items": [5, 6]
+  },
+  "addedArray": [7, 8]
+}

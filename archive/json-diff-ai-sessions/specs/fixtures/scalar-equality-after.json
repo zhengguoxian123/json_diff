@@ -1,0 +1,10 @@
+{
+  "sameNumber": 1.0,
+  "negativeZero": 0,
+  "largeInteger": 9007199254740993,
+  "highPrecision": 1,
+  "case": "a",
+  "spaces": "ab",
+  "unicode": "e\u0301",
+  "tinyChange": 0.30000000000000004
+}

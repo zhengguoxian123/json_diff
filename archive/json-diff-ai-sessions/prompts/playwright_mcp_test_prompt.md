@@ -1,0 +1,1 @@
+请使用 Playwright MCP，在本机弹出可见的浏览器窗口（不要无头模式），打开https://playwright.dev/docs/intro ，核对页面中是否出现 Installation或安装相关标题，并把你在页面上实际看到的这一项原文告诉我。不要登录，也不要修改页面。
