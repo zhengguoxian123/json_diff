@@ -24,6 +24,7 @@ export default defineConfig({
       ],
       output: {
         assetFileNames: "index[extname]",
+        chunkFileNames: "chunks/[name]-[hash].js",
       },
     },
   },

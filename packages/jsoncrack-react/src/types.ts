@@ -1,4 +1,5 @@
 import type { JSONPath, Node } from "jsonc-parser";
+import type { DiffStatus, JsonValue, JsonValueType } from "./diff/types";
 
 export interface NodeRow {
   key: string | null;
@@ -6,6 +7,13 @@ export interface NodeRow {
   type: Node["type"];
   childrenCount?: number;
   to?: string[];
+  diffPath?: string;
+  diffStatus?: DiffStatus;
+  hasDiffDescendant?: boolean;
+  diffOldValue?: JsonValue;
+  diffNewValue?: JsonValue;
+  diffOldType?: JsonValueType | null;
+  diffNewType?: JsonValueType | null;
 }
 
 export interface NodeData {
@@ -16,6 +24,13 @@ export interface NodeData {
   path?: JSONPath;
   parentKey?: string;
   parentType?: string;
+  diffPath?: string;
+  diffStatus?: DiffStatus;
+  hasDiffDescendant?: boolean;
+  diffOldValue?: JsonValue;
+  diffNewValue?: JsonValue;
+  diffOldType?: JsonValueType | null;
+  diffNewType?: JsonValueType | null;
 }
 
 export interface EdgeData {
@@ -23,6 +38,8 @@ export interface EdgeData {
   from: string;
   to: string;
   text: string | null;
+  diffPath?: string;
+  diffStatus?: DiffStatus;
 }
 
 export interface GraphData {

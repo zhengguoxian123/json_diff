@@ -37,8 +37,12 @@ const LinkifiedText = ({ text }: { text: string }) => {
   );
 };
 
-export const TextRenderer = ({ children }: React.PropsWithChildren) => {
-  if (typeof children === "string" && isColorFormat(children)) {
+type TextRendererProps = React.PropsWithChildren<{
+  disableLinks?: boolean;
+}>;
+
+export const TextRenderer = ({ children, disableLinks = false }: TextRendererProps) => {
+  if (!disableLinks && typeof children === "string" && isColorFormat(children)) {
     return (
       <span className={styles.row}>
         <span className={styles.colorPreview} style={{ backgroundColor: children }} />
@@ -48,7 +52,7 @@ export const TextRenderer = ({ children }: React.PropsWithChildren) => {
   }
 
   if (typeof children === "string") {
-    return <LinkifiedText text={children} />;
+    return disableLinks ? <>{children}</> : <LinkifiedText text={children} />;
   }
 
   return <>{`${children}`}</>;

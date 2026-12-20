@@ -1,4 +1,11 @@
 export { compareJsonText, compareJsonValues } from "./compare";
+export {
+  filterDiffGraph,
+  getEffectiveDiffStatus,
+  getVisibleDiffGraph,
+  isNodeLimitExceeded,
+  mapDiffToGraph,
+} from "./graph";
 export { getJsonValueType, parseStrictJson } from "./parser";
 export type {
   DiffCounts,

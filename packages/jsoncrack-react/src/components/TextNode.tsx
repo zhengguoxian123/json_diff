@@ -2,21 +2,32 @@ import React from "react";
 import type { NodeData } from "../types";
 import styles from "./Node.module.css";
 import { TextRenderer } from "./TextRenderer";
-import { getTextColor } from "./nodeStyles";
+import {
+  getDiffDisplayText,
+  getDiffStatusBackground,
+  getDiffStatusColor,
+  getTextColor,
+} from "./nodeStyles";
 
 type TextNodeProps = {
   node: NodeData;
   x: number;
   y: number;
+  diffMode?: boolean;
 };
 
-const TextNodeBase = ({ node, x, y }: TextNodeProps) => {
+const TextNodeBase = ({ node, x, y, diffMode = false }: TextNodeProps) => {
   const { text, width, height } = node;
   const firstRow = text[0];
 
   if (!firstRow) return null;
 
   const value = firstRow.value;
+  const diffText = diffMode ? getDiffDisplayText(node) : null;
+  const displayValue = diffText ?? value;
+  const diffStatus = diffMode ? (node.diffStatus ?? "unchanged") : "unchanged";
+  const hasDiffStatus = diffStatus !== "unchanged";
+  const statusColor = hasDiffStatus ? getDiffStatusColor(diffStatus) : undefined;
 
   return (
     <foreignObject
@@ -33,8 +44,17 @@ const TextNodeBase = ({ node, x, y }: TextNodeProps) => {
         data-y={y}
         data-key={JSON.stringify(text)}
       >
-        <span className={styles.key} style={{ color: getTextColor({ value, type: typeof value }) }}>
-          <TextRenderer>{value}</TextRenderer>
+        <span
+          className={styles.key}
+          style={{
+            color: hasDiffStatus ? statusColor : getTextColor({ value, type: typeof value }),
+            ...(hasDiffStatus && {
+              background: getDiffStatusBackground(diffStatus),
+              borderLeft: `3px ${diffStatus === "removed" ? "dashed" : "solid"} ${statusColor}`,
+            }),
+          }}
+        >
+          <TextRenderer disableLinks={diffMode}>{displayValue}</TextRenderer>
         </span>
       </span>
     </foreignObject>
@@ -42,7 +62,18 @@ const TextNodeBase = ({ node, x, y }: TextNodeProps) => {
 };
 
 const propsAreEqual = (prev: TextNodeProps, next: TextNodeProps) => {
-  return prev.node.text === next.node.text && prev.node.width === next.node.width;
+  return (
+    prev.diffMode === next.diffMode &&
+    prev.node.text === next.node.text &&
+    prev.node.width === next.node.width &&
+    prev.node.diffPath === next.node.diffPath &&
+    prev.node.diffStatus === next.node.diffStatus &&
+    prev.node.hasDiffDescendant === next.node.hasDiffDescendant &&
+    prev.node.diffOldValue === next.node.diffOldValue &&
+    prev.node.diffNewValue === next.node.diffNewValue &&
+    prev.node.diffOldType === next.node.diffOldType &&
+    prev.node.diffNewType === next.node.diffNewType
+  );
 };
 
 export const TextNode = React.memo(TextNodeBase, propsAreEqual);

@@ -2,12 +2,18 @@ import React from "react";
 import type { NodeData } from "../types";
 import styles from "./Node.module.css";
 import { TextRenderer } from "./TextRenderer";
-import { getTextColor } from "./nodeStyles";
+import {
+  getDiffDisplayText,
+  getDiffStatusBackground,
+  getDiffStatusColor,
+  getTextColor,
+} from "./nodeStyles";
 
 type ObjectNodeProps = {
   node: NodeData;
   x: number;
   y: number;
+  diffMode?: boolean;
 };
 
 type RowProps = {
@@ -15,14 +21,23 @@ type RowProps = {
   x: number;
   y: number;
   index: number;
+  diffMode: boolean;
 };
 
 const ROW_HEIGHT = 30;
 
-const Row = ({ row, x, y, index }: RowProps) => {
+const Row = ({ row, x, y, index, diffMode }: RowProps) => {
   const rowPosition = index * ROW_HEIGHT;
+  const diffStatus = diffMode ? (row.diffStatus ?? "unchanged") : "unchanged";
+  const hasDiffStatus = diffStatus !== "unchanged";
+  const statusColor = hasDiffStatus ? getDiffStatusColor(diffStatus) : undefined;
 
   const getRowText = () => {
+    if (diffMode) {
+      const diffText = getDiffDisplayText(row);
+      if (diffText !== null) return diffText;
+    }
+
     if (row.type === "object") return `{${row.childrenCount ?? 0} keys}`;
     if (row.type === "array") return `[${row.childrenCount ?? 0} items]`;
     return row.value;
@@ -32,7 +47,13 @@ const Row = ({ row, x, y, index }: RowProps) => {
     <span
       className={styles.row}
       style={{
-        color: getTextColor({ value: row.value, type: typeof row.value }),
+        color: hasDiffStatus
+          ? statusColor
+          : getTextColor({ value: row.value, type: typeof row.value }),
+        ...(hasDiffStatus && {
+          background: getDiffStatusBackground(diffStatus),
+          borderLeft: `3px ${diffStatus === "removed" ? "dashed" : "solid"} ${statusColor}`,
+        }),
       }}
       data-key={`${row.key}: ${row.value}`}
       data-x={x}
@@ -40,16 +61,18 @@ const Row = ({ row, x, y, index }: RowProps) => {
     >
       <span
         className={styles.key}
-        style={{ color: getTextColor({ type: "object", value: row.value }) }}
+        style={{
+          color: hasDiffStatus ? statusColor : getTextColor({ type: "object", value: row.value }),
+        }}
       >
         {row.key}:{" "}
       </span>
-      <TextRenderer>{getRowText()}</TextRenderer>
+      <TextRenderer disableLinks={diffMode}>{getRowText()}</TextRenderer>
     </span>
   );
 };
 
-const ObjectNodeBase = ({ node, x, y }: ObjectNodeProps) => (
+const ObjectNodeBase = ({ node, x, y, diffMode = false }: ObjectNodeProps) => (
   <foreignObject
     className={`${styles.foreignObject} ${styles.objectForeignObject}`}
     data-id={`node-${node.id}`}
@@ -59,7 +82,7 @@ const ObjectNodeBase = ({ node, x, y }: ObjectNodeProps) => (
     y={0}
   >
     {node.text.map((row, index) => (
-      <Row key={`${node.id}-${index}`} row={row} x={x} y={y} index={index} />
+      <Row key={`${node.id}-${index}`} row={row} x={x} y={y} index={index} diffMode={diffMode} />
     ))}
   </foreignObject>
 );
@@ -89,7 +112,14 @@ const areRowsEqual = (prevRows: NodeData["text"], nextRows: NodeData["text"]) =>
       prevRow.value !== nextRow.value ||
       prevRow.type !== nextRow.type ||
       prevRow.childrenCount !== nextRow.childrenCount ||
-      !areRowTargetsEqual(prevRow.to, nextRow.to)
+      !areRowTargetsEqual(prevRow.to, nextRow.to) ||
+      prevRow.diffPath !== nextRow.diffPath ||
+      prevRow.diffStatus !== nextRow.diffStatus ||
+      prevRow.hasDiffDescendant !== nextRow.hasDiffDescendant ||
+      prevRow.diffOldValue !== nextRow.diffOldValue ||
+      prevRow.diffNewValue !== nextRow.diffNewValue ||
+      prevRow.diffOldType !== nextRow.diffOldType ||
+      prevRow.diffNewType !== nextRow.diffNewType
     ) {
       return false;
     }
@@ -100,8 +130,16 @@ const areRowsEqual = (prevRows: NodeData["text"], nextRows: NodeData["text"]) =>
 
 const propsAreEqual = (prev: ObjectNodeProps, next: ObjectNodeProps) => {
   return (
+    prev.diffMode === next.diffMode &&
     prev.node.width === next.node.width &&
     prev.node.height === next.node.height &&
+    prev.node.diffPath === next.node.diffPath &&
+    prev.node.diffStatus === next.node.diffStatus &&
+    prev.node.hasDiffDescendant === next.node.hasDiffDescendant &&
+    prev.node.diffOldValue === next.node.diffOldValue &&
+    prev.node.diffNewValue === next.node.diffNewValue &&
+    prev.node.diffOldType === next.node.diffOldType &&
+    prev.node.diffNewType === next.node.diffNewType &&
     areRowsEqual(prev.node.text, next.node.text)
   );
 };

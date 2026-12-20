@@ -30,7 +30,9 @@ export interface JSONCrackRef {
 }
 
 export interface JSONCrackProps {
-  json: string | object | unknown[];
+  json?: string | object | unknown[];
+  graph?: GraphData;
+  diff?: boolean;
   theme?: CanvasThemeMode;
   layoutDirection?: LayoutDirection;
   showControls?: boolean;
@@ -49,6 +51,7 @@ export interface JSONCrackProps {
 
 const toJsonText = (json: JSONCrackProps["json"]): string => {
   if (typeof json === "string") return json;
+  if (json === undefined) return "";
 
   if (json && typeof json === "object") {
     const cached = objectJsonCache.get(json);
@@ -66,6 +69,8 @@ export const JSONCrack = React.forwardRef<JSONCrackRef, JSONCrackProps>(
   (
     {
       json,
+      graph,
+      diff = false,
       theme = "dark",
       layoutDirection = "RIGHT",
       showControls = true,
@@ -101,6 +106,11 @@ export const JSONCrack = React.forwardRef<JSONCrackRef, JSONCrackProps>(
       jsonText: string;
       maxRenderableNodes: number;
     } | null>(null);
+    const lastGraphRef = React.useRef<{
+      graph: GraphData;
+      maxRenderableNodes: number;
+    } | null>(null);
+    const diffMode = diff === true;
 
     React.useEffect(() => {
       callbacksRef.current = { onParse, onParseError };
@@ -166,6 +176,55 @@ export const JSONCrack = React.forwardRef<JSONCrackRef, JSONCrackProps>(
 
     React.useEffect(() => {
       try {
+        if (graph) {
+          lastParsedInputRef.current = null;
+          const lastGraph = lastGraphRef.current;
+
+          if (
+            lastGraph &&
+            lastGraph.graph === graph &&
+            lastGraph.maxRenderableNodes === maxRenderableNodes
+          ) {
+            return;
+          }
+
+          setLoading(true);
+          setTotalNodes(graph.nodes.length);
+
+          if (graph.nodes.length > maxRenderableNodes) {
+            setAboveSupportedLimit(true);
+            setNodes([]);
+            setEdges([]);
+            setLoading(false);
+            lastGraphRef.current = { graph, maxRenderableNodes };
+            return;
+          }
+
+          setAboveSupportedLimit(false);
+          setNodes(graph.nodes);
+          setEdges(graph.edges);
+          callbacksRef.current.onParse?.(graph);
+          lastGraphRef.current = { graph, maxRenderableNodes };
+
+          if (graph.nodes.length === 0) {
+            setLoading(false);
+          }
+
+          return;
+        }
+
+        lastGraphRef.current = null;
+
+        if (json === undefined) {
+          setAboveSupportedLimit(false);
+          setNodes([]);
+          setEdges([]);
+          setTotalNodes(0);
+          setLoading(false);
+          lastParsedInputRef.current = null;
+          return;
+        }
+
         const jsonText = toJsonText(json);
         const lastParsedInput = lastParsedInputRef.current;
 
@@ -179,17 +238,17 @@ export const JSONCrack = React.forwardRef<JSONCrackRef, JSONCrackProps>(
 
         setLoading(true);
 
-        const graph = parseGraph(jsonText);
+        const parsedGraph = parseGraph(jsonText);
 
-        if (graph.errors.length > 0) {
+        if (parsedGraph.errors.length > 0) {
           callbacksRef.current.onParseError?.(
-            new Error(`Failed to parse data (${graph.errors.length} syntax error(s)).`)
+            new Error(`Failed to parse data (${parsedGraph.errors.length} syntax error(s)).`)
           );
         }
 
-        setTotalNodes(graph.nodes.length);
+        setTotalNodes(parsedGraph.nodes.length);
 
-        if (graph.nodes.length > maxRenderableNodes) {
+        if (parsedGraph.nodes.length > maxRenderableNodes) {
           setAboveSupportedLimit(true);
           setNodes([]);
           setEdges([]);
@@ -202,18 +261,18 @@ export const JSONCrack = React.forwardRef<JSONCrackRef, JSONCrackProps>(
         }
 
         setAboveSupportedLimit(false);
-        setNodes(graph.nodes);
-        setEdges(graph.edges);
+        setNodes(parsedGraph.nodes);
+        setEdges(parsedGraph.edges);
         callbacksRef.current.onParse?.({
-          nodes: graph.nodes,
-          edges: graph.edges,
+          nodes: parsedGraph.nodes,
+          edges: parsedGraph.edges,
         });
         lastParsedInputRef.current = {
           jsonText,
           maxRenderableNodes,
         };
 
-        if (graph.nodes.length === 0) {
+        if (parsedGraph.nodes.length === 0) {
           setLoading(false);
         }
       } catch (error) {
@@ -224,7 +283,7 @@ export const JSONCrack = React.forwardRef<JSONCrackRef, JSONCrackProps>(
           error instanceof Error ? error : new Error("Unable to parse data.")
         );
       }
-    }, [json, maxRenderableNodes]);
+    }, [graph, json, maxRenderableNodes]);
 
     const edgeTargetById = React.useMemo(() => {
       const targetById = new Map<string, string>();
@@ -299,6 +358,7 @@ export const JSONCrack = React.forwardRef<JSONCrackRef, JSONCrackProps>(
       "--spinner-track": theme === "dark" ? "rgba(255, 255, 255, 0.3)" : "rgba(17, 24, 39, 0.2)",
       "--spinner-head": theme === "dark" ? "#FFFFFF" : "#111827",
       "--overlay-bg": theme === "dark" ? "rgba(0, 0, 0, 0.2)" : "rgba(255, 255, 255, 0.38)",
+      ...(diffMode && { userSelect: "none" }),
       ...style,
     } as React.CSSProperties;
 
@@ -346,13 +406,20 @@ export const JSONCrack = React.forwardRef<JSONCrackRef, JSONCrackProps>(
           <Canvas
             className="jsoncrack-canvas"
             onLayoutChange={onLayoutChange}
-            node={nodeProps => <CustomNode {...nodeProps} onNodeClick={onNodeClick} />}
+            node={nodeProps => (
+              <CustomNode
+                {...nodeProps}
+                onNodeClick={diffMode ? undefined : onNodeClick}
+                diffMode={diffMode}
+              />
+            )}
             edge={edgeProps => (
               <CustomEdge
                 {...edgeProps}
                 viewPort={viewPort}
                 edgeTargetById={edgeTargetById}
                 hostElement={containerRef.current}
+                diffMode={diffMode}
               />
             )}
             nodes={nodes}

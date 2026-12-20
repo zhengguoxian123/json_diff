@@ -3,6 +3,7 @@ import type { ViewPort } from "react-zoomable-ui";
 import type { EdgeProps } from "reaflow";
 import { Edge } from "reaflow";
 import type { EdgeData } from "../types";
+import { getDiffStatusColor } from "./nodeStyles";
 
 type QueryRoot = {
   querySelector: (selector: string) => Element | null;
@@ -12,6 +13,7 @@ type CustomEdgeProps = EdgeProps & {
   viewPort: ViewPort | null;
   edgeTargetById: Map<string, string>;
   hostElement: QueryRoot | null;
+  diffMode?: boolean;
 };
 
 const isQueryRoot = (value: unknown): value is QueryRoot => {
@@ -23,9 +25,16 @@ const isQueryRoot = (value: unknown): value is QueryRoot => {
   );
 };
 
-const CustomEdgeBase = ({ viewPort, edgeTargetById, hostElement, ...props }: CustomEdgeProps) => {
+const CustomEdgeBase = ({
+  viewPort,
+  edgeTargetById,
+  hostElement,
+  diffMode = false,
+  ...props
+}: CustomEdgeProps) => {
   const [hovered, setHovered] = React.useState(false);
-  const edgeId = (props.properties as EdgeData | undefined)?.id;
+  const edgeData = props.properties as EdgeData | undefined;
+  const edgeId = edgeData?.id;
 
   const handleClick = React.useCallback(() => {
     const targetNodeId = edgeId ? edgeTargetById.get(edgeId) : undefined;
@@ -48,6 +57,25 @@ const CustomEdgeBase = ({ viewPort, edgeTargetById, hostElement, ...props }: Cus
       });
     }
   }, [hostElement, edgeId, edgeTargetById, viewPort]);
+
+  if (diffMode) {
+    const diffStatus = edgeData?.diffStatus ?? "unchanged";
+    const stroke =
+      diffStatus === "unchanged" ? "var(--edge-stroke)" : getDiffStatusColor(diffStatus);
+
+    return (
+      <Edge
+        {...props}
+        containerClassName={`edge-${props.id}`}
+        style={{
+          stroke,
+          strokeWidth: diffStatus === "unchanged" ? 1.5 : 2,
+          ...(diffStatus === "removed" && { strokeDasharray: "6 4" }),
+          pointerEvents: "none",
+        }}
+      />
+    );
+  }
 
   return (
     <Edge
