@@ -3,7 +3,7 @@
 ## 1. 任务顺序与约定
 
 - 任务按依赖串行推进：`TASK-01 → TASK-02 → TASK-03 → TASK-04`。后一项只承接前一项已确认的实现与验证结果，不在后一项重写前一项的规则。
-- 本次覆盖 27 条 Approved 规则（REQ-001~REQ-020、REQ-023、REQ-028~REQ-033）和 24 条 AC（AC-001~AC-024）；Draft 为 0 条，6 条 Deferred（REQ-021~REQ-022、REQ-024~REQ-027）不纳入本任务。
+- 本次覆盖原 27 条 Approved 规则（REQ-001~REQ-020、REQ-023、REQ-028~REQ-033）和原 24 条 AC（AC-001~AC-024）；Draft 为 0 条，6 条 Deferred（REQ-021~REQ-022、REQ-024~REQ-027）不纳入原任务。CR-01 新增 `REQ-CR01` 与 `AC-CR01-1`~`AC-CR01-4`，其需求、验收与后续任务对应关系见第 5 节；TASK-01~TASK-04 为历史任务，保持不变。
 - 固定输入均来自 `docs/specs/fixtures/`，素材用途按 `docs/specs/fixtures/INDEX.md`。测试和浏览器验收不修改任何素材。
 - 纯逻辑与映射测试使用 Node 24 内置 `node --test`，测试文件以 `.mjs` 导入共享包构建产物，不新增测试框架；构建与静态检查沿用根脚本 `pnpm turbo run build` / `pnpm turbo run lint`；浏览器验收使用 `pnpm dev:www` 和 Playwright MCP 或人工操作。
 
@@ -253,7 +253,7 @@ pnpm dev:www
 
 ### 3.1 Approved REQ-* ↔ AC-* ↔ TASK-* 追踪表
 
-下表覆盖全部 27 条 Approved 规则；状态列仅为范围核对，规则正文以 `docs/specs/SPEC.md` 为准。
+下表覆盖原 27 条 Approved 规则；CR-01 新增 `REQ-CR01` 的对应关系见第 5 节；状态列仅为范围核对，规则正文以 `docs/specs/SPEC.md` 为准。
 
 | REQ | 状态 | 直接验证 AC | 任务落点 | 追踪说明 |
 | --- | --- | --- | --- | --- |
@@ -287,7 +287,7 @@ pnpm dev:www
 
 ### 3.2 AC-* ↔ REQ-* ↔ TASK-* 追踪表
 
-下表覆盖全部 24 条 AC；补充检查 S-01 在第 4 节说明，不计入 Approved 覆盖。
+下表覆盖原 24 条 AC；CR-01 新增 `AC-CR01-1`~`AC-CR01-4` 见第 5 节；补充检查 S-01 在第 4 节说明，不计入 Approved 覆盖。
 
 | AC | 直接对应 REQ | 任务落点 | 主要验证内容 |
 | --- | --- | --- | --- |
@@ -332,5 +332,33 @@ pnpm dev:www
   - REQ-025（YAML/XML/CSV 转换纳入 Diff）
   - REQ-026（VS Code 接入）
   - REQ-027（严格离线等扩展隐私边界）
-- **S-01**（360px 窄屏与非颜色辨识）作为 TASK-04 的补充检查执行，但不计入 27 条 Approved 覆盖。
-- **S-02**（超限时外部升级链接）仍待产品确认，不作为硬性通过/失败条件；TASK-02/TASK-04 只要求沿用现有超限行为，不新增“必须出现”或“必须移除”外部链接的规则。
+- **S-01**（360px 窄屏与非颜色辨识）作为 TASK-04 的补充检查执行，但不计入 Approved 覆盖。
+- **S-02**（超限时外部升级链接）已确认沿用当前行为并保留现有外部升级链接，以最小改动为准；不作为新增硬性通过/失败条件，TASK-02/TASK-04 只要求沿用现有超限行为。
+
+## 5. 需求变更 CR-01：需求、验收与后续任务对应关系（新增）
+
+> 说明：原 TASK-01~TASK-04、原 27 条 Approved 规则及原 24 条 AC 保持不变；以下仅记录 CR-01 的新增需求、验收案例与后续 GSD 规划的任务落点，不新建或重写历史任务。原 TASK-04 的整体验收范围保持为历史范围，CR-01 的 `REQ-CR01` 与 `AC-CR01-1`~`AC-CR01-4` 在其后追加验收。
+
+### 5.1 需求 ↔ 验收 ↔ 后续任务
+
+| 需求 | 状态 | 直接验收 | 后续任务（待 GSD 规划） | 说明 |
+| --- | --- | --- | --- | --- |
+| REQ-CR01 | Approved | AC-CR01-1、AC-CR01-2、AC-CR01-3、AC-CR01-4 | 待规划（Diff 错误状态、Worker 逐侧解析反馈与旧结果提示） | 沿用 TASK-03 的双输入/运行时/错误状态范围并扩展为逐侧错误与明确旧结果提示；验收方式沿用 TASK-04，但不改写原任务文本。 |
+
+### 5.2 AC-CR01 追踪
+
+| AC | 直接对应 REQ | 后续任务（待 GSD 规划） | 主要验证内容 |
+| --- | --- | --- | --- |
+| AC-CR01-1 | REQ-CR01 | 待规划 | 已有有效结果时将 After 改为非法 JSON 并点击“Compare”（比较）：保留旧图和原摘要，显示 After 错误及 `Last valid result (current input is invalid)`。 |
+| AC-CR01-2 | REQ-CR01 | 待规划 | 两侧同时非法时两侧分别报错；仅恢复 After 后，Before 错误、旧图、原摘要与旧结果提示继续保留。 |
+| AC-CR01-3 | REQ-CR01 | 待规划 | 恢复 Before 并重新比较后差异归零，错误和旧结果提示消失。 |
+| AC-CR01-4 | REQ-CR01 | 待规划 | 全新页面首次非法输入显示 After 错误和空状态，不显示旧图及旧结果提示。 |
+
+### 5.3 后续 GSD 规划的验证与范围约束
+
+- **自动化测试**：使用 Node.js 24+ 内置 `node --test` 与 `node:assert` 补充测试，允许新增必要测试文件，不引入第三方依赖。计划覆盖非法输入时保留已有结果、双侧错误及逐侧恢复、旧结果提示的显示与消失条件；具体测试文件名与任务拆分留给后续 GSD 规划。
+- **交互触发与文案**：在输入框中编辑只更新文本，不自动解析或校验；点击“Compare”（比较）按钮后才解析、校验并执行比较；旧结果提示使用英文 `Last valid result (current input is invalid)`，仅在“已有有效结果且当前输入非法”时显示，两侧恢复合法并重新比较成功后清除。
+- **保留已有验证**：保留 `packages/jsoncrack-react/test/diff-model.test.mjs`、`packages/jsoncrack-react/scripts/check-diff.ts`、`pnpm turbo run lint` 与 `pnpm turbo run build`；同时安排浏览器回归和人工验收（按 `docs/specs/ACCEPTANCE.md` 的 `AC-CR01-1`~`AC-CR01-4` 连续操作前三步、独立执行第四步）。
+- **范围约束**：不改比较算法、计数、筛选、节点上限及隐私要求；不回归原 AC-001~AC-024；新增的旧结果提示与双侧错误只存在于当前页面内存，不写入 storage。
+- **与历史任务的关系（仅记录，不改写）**：TASK-03（双输入、运行时与错误状态）是 CR-01 的主要相关历史任务；TASK-04（摘要、筛选、双视图与整体验收）是原整体验收落点；CR-01 的后续任务由 GSD 规划在其基础上补充，不覆盖原任务及编号。
+- **Draft / Deferred**：CR-01 不新增 Draft 或 Deferred 规则。

@@ -63,3 +63,17 @@
 - **大文件的具体验收规模和节点上限如何处理？** 原文只给出“几千行”的模糊量级（`docs/specs/sources/requirement-note.md:27`），没有明确行数、字节数、节点数或耗时目标；仓库现有节点上限为网页 `.env` 的 `800`、开发 `.env.development` 的 `2000`，并有 `1500` 回退值（`apps/www/.env:1`、`apps/www/.env.development:1`、`apps/www/src/features/editor/views/GraphView/index.tsx:68`），且是在完整解析成图之后才判断超限（`packages/jsoncrack-react/src/JSONCrackComponent.tsx:182`、`packages/jsoncrack-react/src/JSONCrackComponent.tsx:192`）。需要确认目标文件的最大行数/字节数、可接受延迟，以及 Diff 视图是否沿用该上限、超限时是否仍允许文本对比或仅看变化。建议（待确认）：需求方先给出具体规模与耗时预算，再决定 Diff 结果按“差异节点数”还是两侧节点总数执行上限，并为超限场景定义可用的降级路径。
 - **两份输入的入口与格式范围是什么？** 原文要求同时放两份 JSON（`docs/specs/sources/requirement-note.md:21`），但未明确是否支持粘贴、文件导入和 URL 抓取，也未说明是否沿用编辑器现有 YAML/XML/CSV 支持（`apps/www/src/lib/utils/jsonAdapter.ts:17`、`apps/www/src/lib/utils/jsonAdapter.ts:22`、`apps/www/src/lib/utils/jsonAdapter.ts:35`）。需要确认本期是否严格限定 JSON 以及两份输入各自的来源方式。建议（待确认）：本期限定 JSON，至少支持粘贴与本地文件；URL 抓取需先通过隐私问题确认。
 - **是否为未来 VS Code 复用预留共享实现？** 原文表示以后希望在 VS Code 插件中使用，但本期只做网页版（`docs/specs/sources/requirement-note.md:28`）；仓库中网页版和 VS Code 已共享 `jsoncrack-react`（`apps/www/package.json:16`、`apps/vscode/package.json:121`）。需要确认 Diff 算法应只放在网页端，还是放在共享包供未来复用，以及共享接口是否应保持与网页端编辑器解耦。建议（待确认）：把纯 Diff 算法放在共享包或独立的纯 TypeScript 模块中，网页端交互和 UI 留在 `apps/www`，为后续 VS Code 接入保留可能而不扩大本期交付范围。
+
+## 需求变更记录
+
+### CR-01 非法输入时的旧结果提示与逐侧错误反馈（2026-12-26）
+
+- **变更原因**：浏览器验证现有 JSON Diff 行为时发现：
+  1. 已有有效比较结果后输入非法 JSON，页面虽然保留了上一次有效结果，但没有明确说明这是旧结果；
+  2. 两侧同时输入非法 JSON 时，只提示 Before 出错，没有分别反馈两侧错误；
+  3. 两侧恢复合法后可以正常重新比较；
+  4. 首次输入错误时，页面显示空状态。
+- **新增目标**：已有有效比较结果且当前输入非法时，在结果区域明确显示 `Last valid result (current input is invalid)`；每个输入侧分别反馈自己的错误；两侧恢复合法并完成重新比较后，移除旧结果提示。
+- **触发方式**：在输入框中编辑只更新文本，不自动解析或校验；点击“Compare”（比较）按钮后才解析、校验并执行比较。
+- **范围约束**：仅补充上述非法输入反馈行为；不改变比较算法、计数、筛选、节点上限及隐私要求。
+- **对应规范与验收**：`docs/specs/SPEC.md` 的 `REQ-CR01`；`docs/specs/ACCEPTANCE.md` 的 `AC-CR01-1` 至 `AC-CR01-4`；变更范围与验证方案见 `docs/specs/PLAN.md` 第 8 节，任务对应关系见 `docs/specs/TASKS.md` 第 5 节。

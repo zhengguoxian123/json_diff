@@ -2,7 +2,7 @@
 
 ## 1. 范围与前提
 
-- 本计划覆盖 `docs/specs/SPEC.md` 中的 27 条 Approved 规则（REQ-001~REQ-020、REQ-023、REQ-028~REQ-033）和 `docs/specs/ACCEPTANCE.md` 中的 24 条 AC（AC-001~AC-024）。
+- 本计划覆盖 `docs/specs/SPEC.md` 中的原 27 条 Approved 规则（REQ-001~REQ-020、REQ-023、REQ-028~REQ-033）和 `docs/specs/ACCEPTANCE.md` 中的原 24 条 AC（AC-001~AC-024）；CR-01 新增的 `REQ-CR01` 与 `AC-CR01-1`~`AC-CR01-4` 的变更范围与验证方案见第 8 节。
 - 当前 Draft 为 0 条；6 条 Deferred（REQ-021~REQ-022、REQ-024~REQ-027）不纳入本次实施和验收。
 - 本计划只确定实现位置、模块边界、数据流、验证与回退安排，不改变已批准的产品行为；产品规则仍以 SPEC 编号为准，验收仍以 ACCEPTANCE 编号和 `docs/specs/fixtures/INDEX.md` 为准。
 
@@ -92,7 +92,7 @@ After 文本/文件 ──┘             │
   - 解析错误必须带侧别（Before/After）并定位到对应输入区。
   - 首次比较即出错：结果区显示空状态，不显示部分结果。
   - 已有有效结果后，任一侧解析出错：保留上次有效结果，同时显示该侧错误；改回合法输入并再次比较后恢复。
-  - Diff 超时或合并图超过节点上限：直接失败，隐藏 Diff 画布和树形视图，不把过滤后节点数当作上限判断依据；节点超限沿用现有 `NotSupported` 回退界面。
+  - Diff 超时或合并图超过节点上限：直接失败，隐藏 Diff 画布和树形视图，不把过滤后节点数当作上限判断依据；节点超限沿用现有 `NotSupported` 回退界面（保留现有外部升级链接，最小改动）。
 
 ### 4.5 摘要、筛选、双视图与窄屏
 
@@ -108,7 +108,7 @@ After 文本/文件 ──┘             │
 2. **页面、组件、函数选型与状态/样式组织**：输入、摘要、图例、Diff 画布、只读树形视图、结果状态分别放在 `apps/www/src/features/diff/` 下的页面组件中；使用 React 局部状态、现有 Mantine/styled-components 样式体系，不新增持久化 store。共享纯函数与图映射放在 `packages/jsoncrack-react/src/diff/`。
 3. **独立 TypeScript 共享模块的归属、导出、构建与验证**：放在已有共享包 `packages/jsoncrack-react` 的 `src/diff/`，从 `src/index.ts` 导出；沿用该包的 Vite 构建与 `tsc` 类型产出，无 React/网页端依赖；用 Node 24 内置 `node --test` 对构建产物核对纯逻辑和映射，再用包级 build/lint 验证导出。
 4. **节点上限配置沿用、合并图计数、10 秒超时与性能验证**：复用 `SUPPORTED_LIMIT`（`apps/www/src/constants/graph.ts:6`）和 GraphView 的 `1500` 回退规则；合并图包含 removed 节点，先按 `graph.nodes.length` 对完整图计数，再执行“只看变化”。解析与 Diff 使用本地 Worker + 10,000ms 看门狗；验证使用可注入时钟/调度器的超时控制函数，以虚拟时钟推进到 9,999ms 和 10,000ms，不依赖机器偶发耗时。
-5. **错误、超时文案与呈现**：用带 `stage`/`side`/`reason` 的类型化错误驱动输入区错误、空状态、保留上次有效结果和超限回退；超限沿用 `NotSupported`。文案只描述解析错误、解析超时、Diff 耗时过长和节点超限，不提供重试/中断按钮。
+5. **错误、超时文案与呈现**：用带 `stage`/`side`/`reason` 的类型化错误驱动输入区错误、空状态、保留上次有效结果和超限回退；超限沿用 `NotSupported`（保留现有外部升级链接）。文案只描述解析错误、解析超时、Diff 耗时过长和节点超限，不提供重试/中断按钮。
 6. **与现有输入、分析和浏览器存储的接入方式**：Diff 不调用 `useFile`/`useJson`/`useSessionStorage`，不把输入、结果、开关或视图写入 storage，不在 Diff 流程中调用包含 JSON 内容的 `gaEvent` 或发送 `fetch`。输入文件仅在浏览器本地读取，Worker 只加载同源静态脚本。
 7. **粘贴与本地文件控件**：Before/After 各使用可粘贴的多行文本框和本地文件选择输入，文件选择限定 JSON 并在读取后做严格解析；不使用会静默转换 YAML/XML/CSV 的现有 `contentToJson`。
 8. **既有单份 JSON 查看链路保护**：不修改 `apps/www/src/pages/editor.tsx`、`TextEditor`、`useFile`、`useJson`、`GraphView`、`LiveEditor`、`TreeView`、`ViewMenu` 或 `apps/vscode/src/App.tsx` 的行为；共享 `JSONCrack` 的新增参数均为可选，默认模式沿用原 `parseGraph`、节点上限、交互和回退逻辑。
@@ -191,3 +191,40 @@ pnpm dev:www
 | 360px 窄屏或长旧/新值造成裁切 | 影响 S-01 与可用性 | 使用纵向响应式布局、可滚动结果容器和文本换行；在 360px 宽视口中逐项检查输入、错误、摘要、图例和结果 | 只调整 `features/diff` 样式；不影响任何现有单份 JSON 页面样式 |
 | 分析、storage 或文件读取泄露 JSON 内容 | 违反 REQ-018/019/032 | Diff 路由使用局部状态、本地文件读取和本地 Worker；不在 Diff 流程调用带内容参数的 `gaEvent`、`fetch` 或 `sessionStorage`；用隐私哨兵和刷新检查验证 | 移除 Diff 页面及入口链接即可完全停止 Diff 路径；全局分析只保留既有页面行为，不需要改动现有分析基础设施 |
 | 长时间遗留的空状态或错误状态不一致 | 影响 AC-010/AC-019/AC-020 | 将状态转换集中在一个可测试的运行状态模块；先核对首次错误、保留上次有效、超时/超限、恢复比较四种路径 | 仅回退 `features/diff` 的状态/UI 层，保留已通过测试的共享模型与映射 |
+
+## 8. 需求变更 CR-01：变更范围与验证方案（新增）
+
+本节只补充 CR-01 的变更范围和验证方案；具体开发任务留待后续 GSD 规划，不重写原有 TASK 或已批准规则。
+
+### 8.1 变更范围
+
+- **新增行为**：
+  - 在输入框中编辑只更新文本，不自动解析或校验；点击“Compare”（比较）按钮后才解析、校验并执行比较；
+  - 已有有效比较结果且当前输入非法时，在结果区域明确显示 `Last valid result (current input is invalid)`，并继续展示旧差异图与原摘要；
+  - 每个输入侧分别反馈自身的解析错误，两侧同时非法时两侧错误同时显示，不得只提示其中一侧；
+  - 两侧恢复合法并完成重新比较后，移除旧结果提示与错误提示，按新的比较结果更新（含差异归零）；
+  - 首次比较即出错时仍显示空状态和出错侧错误提示，不显示旧结果提示；
+  - Diff 超时或节点超限沿用现有失败行为与提示，不显示旧结果提示。
+- **保持不变**：比较算法、差异计数、可见性筛选、节点上限、隐私与持久化要求，以及原有 `/editor` 单份 JSON 查看链路。
+- **范围边界**：本轮只修改规范文档，不修改生产代码、测试代码、依赖或 `.planning/`；CR-01 的实现任务由后续 GSD 规划确定，不新增或重写原 TASK-01~TASK-04。
+
+### 8.2 当前实现与预期落点（供后续 GSD 规划）
+
+- 现有实现已在解析错误时保留 `state.model`，并在结果区显示旧结果提示（`apps/www/src/features/diff/state.ts:120-126`、`apps/www/src/features/diff/DiffResult.tsx:99-107`）；重新比较成功后 `succeeded` 会替换模型并清理错误（`apps/www/src/features/diff/state.ts:148-156`）。
+- 与 CR-01 的差距：
+  - Worker 在 Before 解析失败时提前返回，只上报 Before 错误（`apps/www/src/features/diff/diff.worker.ts:18-32`），两侧同时非法时无法同时反馈 After 错误；
+  - 状态模型当前只保存单一 `DiffError`（`apps/www/src/features/diff/types.ts:18-22`、`apps/www/src/features/diff/types.ts:39`、`apps/www/src/features/diff/state.ts:120-126`），需要同时表达两侧解析错误并保留旧结果；
+  - 当前旧结果提示为通用英文文案，且只要存在旧模型和任意错误就会显示（`apps/www/src/features/diff/DiffResult.tsx:99-107`、`apps/www/src/features/diff/messages.ts:28-31`）；CR-01 已确认：仅在“已有有效结果且当前输入非法”时显示精确文案 `Last valid result (current input is invalid)`，Diff 错误、超时与节点超限沿用现有失败行为与提示，不显示该旧结果提示；
+  - 当前 `text-changed` 在两侧错误均被编辑清除后会令状态回到 `success` 并隐藏旧结果提示（`apps/www/src/features/diff/state.ts:29-41`、`apps/www/src/features/diff/state.ts:43-51`、`apps/www/src/features/diff/state.ts:58-78`）；CR-01 已确认：输入编辑只更新文本、不自动校验，旧结果提示与错误保持到两侧恢复合法并点击“Compare”重新比较成功后清除；
+- 上述为范围与现状说明，不限定具体组件拆分、状态结构或测试文件名；由后续 GSD 规划决定。
+
+### 8.3 验证方案
+
+- **自动化测试**：后续实施阶段使用 Node.js 24+ 内置 `node:test` 与 `node:assert` 补充自动化测试，允许新增必要的测试文件，不引入第三方依赖（沿用 `package.json:31-35` 的 Node 版本要求与现有测试风格）。计划覆盖：
+  - 非法输入时保留已有结果：已有 `model` 时解析失败不丢失旧结果；
+  - 双侧错误及逐侧恢复：Before、After 同时非法时两侧错误并存；仅恢复一侧时只清除该侧错误；
+  - 旧结果提示的显示与消失条件：仅在“已有有效结果且当前输入非法”时显示 `Last valid result (current input is invalid)`；输入编辑期间不自动校验或隐藏提示；首次即错不显示；两侧恢复合法并重新比较成功后消失；节点超限仍按原规则不保留可见结果。
+- **保留已有验证**：保留现有 `packages/jsoncrack-react/test/diff-model.test.mjs`、`packages/jsoncrack-react/scripts/check-diff.ts`，以及 `pnpm --filter jsoncrack-react build`、`pnpm turbo run lint`、`pnpm turbo run build` 验证入口；不因 CR-01 放宽或替换原有检查。
+- **浏览器回归与人工验收**：使用 `pnpm dev:www` 在 `/diff` 按 `docs/specs/ACCEPTANCE.md` 的 `AC-CR01-1`~`AC-CR01-4` 执行，其中前三条为同一页面连续操作、第四条为全新页面独立执行；同时回归原 AC-010 与 S-01 的窄屏/非颜色辨识检查，确认新增提示可见且不被裁切。
+- **边界回归**：继续验证 REQ-032 的零持久化与 REQ-018/019 的本地计算、不泄露哨兵；CR-01 新增的旧结果提示与双侧错误只存在于当前页面内存，不写入 storage。
+- **测试文件命名说明**：§6.1 中的 `diff-graph.test.mjs`、`diff-runtime.test.mjs` 为原计划的测试文件命名；当前仓库实际已有 `packages/jsoncrack-react/test/diff-model.test.mjs` 与 `packages/jsoncrack-react/scripts/check-diff.ts`，CR-01 新增测试的文件名由后续 GSD 规划确定。
