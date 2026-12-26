@@ -2,62 +2,62 @@
 
 ## What This Is
 
-JSON Crack JSON Diff is a browser-local JSON comparison capability in the JSON Crack web app (`apps/www`). Users provide Before and After JSON documents by paste or local file, then inspect an accurate merged diff graph (with an optional tree view) that highlights added, removed, modified, and type-changed values. This round delivers the CR-01 invalid-input behavior on top of the already-implemented JSON Diff baseline, plus automated tests and regression verification.
+JSON Crack JSON Diff 是 JSON Crack Web 应用（`apps/www`）中的浏览器本地 JSON 比较能力。用户通过粘贴或选择本地文件提供 Before 与 After 两份 JSON 文档，然后查看准确的合并差异图（可选树形视图），其中会高亮显示新增、删除、修改和类型变更的值。本轮在已实现的 JSON Diff 基线上交付 CR-01 非法输入行为，并补充自动化测试与回归验证。
 
 ## Core Value
 
-Users can compare two JSON documents entirely in the browser and always see a trustworthy merged diff — including when they edit into invalid JSON after a valid comparison.
+用户能够完全在浏览器中比较两份 JSON 文档，并始终看到可信的合并差异——即使在进行有效比较后将输入编辑为非法 JSON 也是如此。
 
 ## Requirements
 
 ### Validated
 
-- ✓ Existing JSON Diff baseline implemented in the repo: input and comparison rules, merged diff graph, tree view, change-only filter, node limit, 10s timeout, local computation, privacy, and shared TypeScript module (REQ-001~REQ-020, REQ-023, REQ-028~REQ-033) — regression-verified in Phase 1.
+- ✓ 仓库中已实现的现有 JSON Diff 基线：输入与比较规则、合并差异图、树形视图、仅看变化过滤、节点上限、10 秒超时、本地计算、隐私保护以及共享 TypeScript 模块（REQ-001~REQ-020、REQ-023、REQ-028~REQ-033）——在 Phase 1 中进行回归验证。
 
 ### Active
 
-- [ ] **REQ-CR01**: Editing inputs updates text only; Compare triggers parse/validate/compare; invalid input after a valid result keeps the last valid diff graph and summary with `Last valid result (current input is invalid)`; each side reports its own parse error (both simultaneously when both invalid); recovery removes the old-result notice and side errors and updates results; first-compare error shows an empty state with no old-result notice; timeout or node-limit keeps existing failure behavior without the old-result notice.
-- [ ] **CR-01 automated tests**: Node 24 `node:test`/`node:assert` coverage for preserve-old-result, dual-side errors, and prompt show/hide conditions.
-- [ ] **Regression verification**: Existing `diff-model.test.mjs`, `check-diff.ts`, `pnpm turbo run lint`, and `pnpm turbo run build` do not regress; browser verification passes AC-CR01-1~AC-CR01-4 plus AC-010 and S-01 regression.
+- [ ] **REQ-CR01**: 编辑输入只更新文本；点击“Compare”后才触发解析、校验与比较；已有有效结果后输入非法时，保留上次有效的差异图与摘要，并显示 `Last valid result (current input is invalid)`；每个输入侧分别报告自身的解析错误（两侧同时非法时同时显示两侧错误）；两侧恢复为合法 JSON 并重新比较后，移除旧结果提示与两侧错误并更新结果；首次比较即出错时显示空状态且不显示旧结果提示；超时或节点上限沿用现有失败行为与提示，且不显示旧结果提示。
+- [ ] **CR-01 自动化测试**: 使用 Node 24 的 `node:test`/`node:assert` 覆盖保留旧结果、双侧错误以及提示显示/隐藏条件。
+- [ ] **回归验证**: 现有 `diff-model.test.mjs`、`check-diff.ts`、`pnpm turbo run lint` 与 `pnpm turbo run build` 不发生回归；浏览器验证通过 AC-CR01-1~AC-CR01-4，以及 AC-010 与 S-01 回归。
 
 ### Out of Scope
 
-- VS Code extension integration — deferred (REQ-026); this round targets the web app only.
-- YAML/XML/CSV conversion into JSON Diff — deferred (REQ-025).
-- URL fetching as Diff input — deferred (REQ-024).
-- Pure field-order change detection — deferred (REQ-021).
-- Element alignment or move detection — deferred (REQ-022).
-- Strict offline enforcement or broader non-Diff privacy/storage restrictions — deferred (REQ-027).
-- Re-planning the greenfield JSON Diff build — the baseline already exists; Phase 1 is the delivery/verification phase for CR-01 plus tests and regression.
+- VS Code 扩展集成——延后处理（REQ-026）；本轮仅面向 Web 应用。
+- 将 YAML/XML/CSV 转换为 JSON Diff——延后处理（REQ-025）。
+- 将 URL 抓取作为 Diff 输入——延后处理（REQ-024）。
+- 仅字段顺序变更检测——延后处理（REQ-021）。
+- 元素对齐或移动检测——延后处理（REQ-022）。
+- 严格离线约束或更广泛的非 Diff 隐私/存储限制——延后处理（REQ-027）。
+- 重新规划从零构建 JSON Diff——基线已存在；Phase 1 是 CR-01 加测试与回归的交付/验证阶段。
 
 ## Context
 
-- **Developer-facing success metric:** CR-01's `node:test` automated tests pass; existing `diff-model.test.mjs`, `check-diff.ts`, `pnpm turbo run lint`, and `pnpm turbo run build` do not regress; browser verification passes AC-CR01-1~AC-CR01-4 plus AC-010/S-01 regression.
-- **Target runtime:** JSON Crack web app (`apps/www`, Next.js static export, browser-local computation). Automated tests use Node.js 24+ built-in `node:test`/`node:assert` with no third-party dependencies. The VS Code extension is out of scope this round.
-- **Existing baseline:** The JSON Diff feature is already implemented (see `.planning/codebase/` and `docs/specs/PLAN.md` §8.2). Pure diff model and graph mapping live in `packages/jsoncrack-react/src/diff/`, with the `/diff` page in `apps/www`; the existing `/editor` chain is explicitly unchanged.
-- **Known CR-01 implementation gaps (PLAN §8.2):** the worker returns early on a Before parse error (only reports Before); the state model stores a single `DiffError`; the old-result prompt is generic and appears whenever an old model plus any error exist; `text-changed` returns to success and hides the prompt.
-- **Verification entry points:** Node 24 `node --test` for CR-01 tests plus existing `packages/jsoncrack-react/test/diff-model.test.mjs`; `packages/jsoncrack-react/scripts/check-diff.ts`; `pnpm turbo run lint`; `pnpm turbo run build`; browser checks at `/diff` per `docs/specs/ACCEPTANCE.md`.
-- **Source documents:** `docs/specs/SPEC.md`, `docs/specs/ACCEPTANCE.md`, `docs/specs/PLAN.md` (read-only). 0 ADRs were ingested; no ADR-locked decisions exist.
+- **面向开发者的成功指标：** CR-01 的 `node:test` 自动化测试通过；现有 `diff-model.test.mjs`、`check-diff.ts`、`pnpm turbo run lint` 与 `pnpm turbo run build` 不发生回归；浏览器验证通过 AC-CR01-1~AC-CR01-4，以及 AC-010/S-01 回归。
+- **目标运行时：** JSON Crack Web 应用（`apps/www`，Next.js 静态导出，浏览器本地计算）。自动化测试使用 Node.js 24+ 内置的 `node:test`/`node:assert`，不依赖第三方包。本轮不包含 VS Code 扩展。
+- **现有基线：** JSON Diff 功能已经实现（见 `.planning/codebase/` 与 `docs/specs/PLAN.md` §8.2）。纯差异模型和图形映射位于 `packages/jsoncrack-react/src/diff/`，`/diff` 页面位于 `apps/www`；现有 `/editor` 链路明确保持不变。
+- **已知 CR-01 实现差距（PLAN §8.2）：** Worker 遇到 Before 解析错误时会提前返回（仅报告 Before）；状态模型只保存单个 `DiffError`；旧结果提示为通用提示，只要同时存在旧模型和任意错误就会显示；`text-changed` 会回到成功状态并隐藏提示。
+- **验证入口：** 使用 Node 24 `node --test` 运行 CR-01 测试及现有 `packages/jsoncrack-react/test/diff-model.test.mjs`；运行 `packages/jsoncrack-react/scripts/check-diff.ts`；运行 `pnpm turbo run lint`；运行 `pnpm turbo run build`；按 `docs/specs/ACCEPTANCE.md` 在 `/diff` 执行浏览器检查。
+- **来源文档：** `docs/specs/SPEC.md`、`docs/specs/ACCEPTANCE.md`、`docs/specs/PLAN.md`（只读）。未导入 ADR（0 份）；不存在 ADR 锁定决策。
 
 ## Constraints
 
-- **Tech stack:** JSON Crack web app (`apps/www`, Next.js static export) and shared TypeScript module (`packages/jsoncrack-react`); diff computation is browser-local. — Required by REQ-018/REQ-020 and the target runtime.
-- **Test framework:** Node.js 24+ built-in `node:test`/`node:assert` with no third-party dependencies. — The repo has no automated test framework; `docs/specs/PLAN.md` §6 specifies built-in Node testing.
-- **Scope this round:** Exactly one roadmap phase (Phase 1) focused on CR-01 behavior fixes, test supplementation, and regression verification; no greenfield re-plan and no extra phases. — User roadmap constraint.
-- **Read-only boundaries:** Do not modify `docs/specs/` or `.planning/codebase/`; avoid changing the existing `/editor` chain. — `docs/specs/PLAN.md` §5 and user instruction.
-- **Node limit:** Existing limit applies to the merged diff graph total (dev 2000 via `apps/www/.env.development`, prod 800, fallback 1500); over-limit reuses existing `NotSupported` UI and external upgrade link. — REQ-015, `docs/specs/ACCEPTANCE.md` §1.1.
-- **Timeouts:** 10 seconds per JSON parse and 10 seconds for diff computation; fail directly with existing behavior, no partial results. Tests use an injectable clock. — REQ-016, REQ-017, REQ-033, `docs/specs/ACCEPTANCE.md` §1.
-- **Privacy and persistence:** Diff computation stays local; Before/After JSON content is never sent to analytics or uploaded; no browser storage for diff inputs, results, toggle, or view selection. — REQ-019, REQ-032.
+- **技术栈：** JSON Crack Web 应用（`apps/www`，Next.js 静态导出）与共享 TypeScript 模块（`packages/jsoncrack-react`）；差异计算在浏览器本地执行。——依据 REQ-018/REQ-020 与目标运行时。
+- **测试框架：** Node.js 24+ 内置 `node:test`/`node:assert`，不依赖第三方包。——仓库没有自动化测试框架；`docs/specs/PLAN.md` §6 指定使用 Node 内置测试。
+- **本轮范围：** 恰好一个路线图阶段（Phase 1），聚焦 CR-01 行为修复、测试补充与回归验证；不重新规划从零构建，也不增加额外阶段。——用户路线图约束。
+- **只读边界：** 不要修改 `docs/specs/` 或 `.planning/codebase/`；避免改动现有 `/editor` 链路。——`docs/specs/PLAN.md` §5 与用户指示。
+- **节点上限：** 现有上限适用于合并差异图的总节点数（开发环境为 2000，通过 `apps/www/.env.development` 配置；生产环境 800；回退 1500）；超限时复用现有 `NotSupported` UI 与外部升级链接。——REQ-015、`docs/specs/ACCEPTANCE.md` §1.1。
+- **超时：** 每次 JSON 解析 10 秒，差异计算 10 秒；直接沿用现有行为失败，不产生部分结果。测试使用可注入时钟。——REQ-016、REQ-017、REQ-033、`docs/specs/ACCEPTANCE.md` §1。
+- **隐私与持久化：** 差异计算保持本地执行；Before/After JSON 内容绝不发送至分析服务，也不由差异功能上传；差异输入、结果、开关或视图选择均不写入浏览器存储。——REQ-019、REQ-032。
 
 ## Key Decisions
 
-| Decision | Rationale | Outcome |
+| 决策 | 理由 | 结果 |
 |----------|-----------|---------|
-| Build an independent pure diff model and map it onto existing `GraphData` (approach B) | Keeps comparison rules UI-independent and reusable (REQ-020) and enables fixture-based verification. | — Pending |
-| Reuse the existing `NotSupported` over-limit UI and external upgrade link, counting merged diff graph nodes | Satisfies REQ-015 with minimal change and preserves single-JSON canvas behavior. | — Pending |
-| Use Node 24 `node:test`/`node:assert` for automated tests | The repo has no test framework; the built-in runner adds no third-party dependencies. | — Pending |
-| Deliver this round as exactly one phase (CR-01 fixes + tests + regression) | The JSON Diff baseline is already implemented; avoids re-planning the greenfield build and keeps scope surgical. | — Pending |
-| Keep diff state in memory only (no browser storage) | Required by REQ-032 and reduces JSON leakage surface (REQ-019). | — Pending |
+| 构建独立的纯差异模型，并映射到现有 `GraphData`（方案 B） | 使比较规则与 UI 解耦且可复用（REQ-020），并支持基于夹具的验证。 | — 待定 |
+| 复用现有 `NotSupported` 超限 UI 与外部升级链接，并按合并差异图节点数统计 | 以最小改动满足 REQ-015，并保持单份 JSON 画布行为。 | — 待定 |
+| 使用 Node 24 `node:test`/`node:assert` 编写自动化测试 | 仓库没有测试框架；内置测试运行器无需引入第三方依赖。 | — 待定 |
+| 本轮仅交付一个阶段（CR-01 修复 + 测试 + 回归） | JSON Diff 基线已经实现；避免重新规划从零构建并保持范围精准。 | — 待定 |
+| 差异状态仅保存在内存中（不使用浏览器存储） | REQ-032 要求如此，并可减少 JSON 泄露面（REQ-019）。 | — 待定 |
 
 ---
-*Last updated: 2026-12-26 after new-project ingest*
+*最后更新：2026-12-26，完成 new-project ingest 后*

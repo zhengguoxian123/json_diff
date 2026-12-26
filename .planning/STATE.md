@@ -9,48 +9,48 @@ progress:
   percent: 0
 ---
 
-# Project State
+# 项目状态
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-26)
+参见：.planning/PROJECT.md（更新于 2026-12-26）
 
-**Core value:** Users can compare two JSON documents entirely in the browser and always see a trustworthy merged diff — including when they edit into invalid JSON after a valid comparison.
-**Current focus:** Phase 1 — CR-01 Behavior Fixes & Test Coverage
+**Core value:** 用户能够完全在浏览器中比较两份 JSON 文档，并始终看到可信的合并差异——即使在进行有效比较后将输入编辑为非法 JSON 也是如此。
+**Current focus:** Phase 1 — CR-01 行为修复与测试覆盖
 
 ## Current Position
 
-Phase: 1 of 1 (CR-01 Behavior Fixes & Test Coverage)
-Plan: 0 of TBD in current phase
+Phase: 1 of 1 (CR-01 行为修复与测试覆盖)
+Plan: 0 of TBD（当前阶段）
 Status: Ready to plan
-Last activity: 2026-12-26 — Project initialized from ingest; ROADMAP.md and REQUIREMENTS.md created with all 28 Approved requirements mapped to Phase 1
+Last activity: 2026-12-26 — 项目通过 ingest 初始化；已创建 ROADMAP.md 与 REQUIREMENTS.md，并将全部 28 条已批准（Approved）需求映射到 Phase 1
 
 Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 
-**Velocity:**
+**速度：**
 - Total plans completed: 0
-- Average duration: -
-- Total execution time: 0.0 hours
+- 平均耗时：-
+- 总执行时间：0.0 小时
 
-**By Phase:**
+**按阶段：**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | - | - | - | - |
 
-**Recent Trend:**
-- Last 5 plans: -
-- Trend: -
+**近期趋势：**
+- 最近 5 个计划：-
+- 趋势：-
 
 ## Accumulated Context
 
 ### Decisions
 
-- [Init]: Single Phase 1 delivers CR-01 behavior fixes, tests, and regression; the existing JSON Diff baseline is already implemented and not re-planned.
-- [Init]: Diff computation is browser-local; automated tests use Node 24 `node:test`/`node:assert` with no third-party dependencies.
-- [Init]: No ADR-locked decisions (0 ADRs ingested).
+- [Init]: 单一 Phase 1 交付 CR-01 行为修复、测试与回归；现有 JSON Diff 基线已实现，不重新规划。
+- [Init]: Diff 计算在浏览器本地执行；自动化测试使用 Node 24 的 `node:test`/`node:assert`，且不引入第三方依赖。
+- [Init]: 没有 ADR 锁定决策（已导入 0 份 ADR）。
 
 ### Pending Todos
 
@@ -58,16 +58,16 @@ None yet.
 
 ### Blockers/Concerns
 
-- [Phase 1]: Known CR-01 gaps from `docs/specs/PLAN.md` §8.2 — worker early-returns on a Before error, the state model stores one `DiffError`, the old-result notice is generic, and `text-changed` hides the notice.
+- [Phase 1]: 来自 `docs/specs/PLAN.md` §8.2 的已知 CR-01 差距——Worker 遇到 Before 错误会提前返回，状态模型只保存一个 `DiffError`，旧结果提示为通用提示，且 `text-changed` 会隐藏提示。
 
 ## Deferred Items
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
-| Requirements | REQ-021, REQ-022, REQ-024, REQ-025, REQ-026, REQ-027 | Deferred | 2026-12-26 | v1 |
+| 需求 | REQ-021, REQ-022, REQ-024, REQ-025, REQ-026, REQ-027 | Deferred | 2026-12-26 | v1 |
 
 ## Session Continuity
 
 Last session: 2026-12-26 21:00
-Stopped at: Roadmap and requirements created; Phase 1 ready to plan
+Stopped at: 已创建路线图与需求文档；Phase 1 已准备好规划
 Resume file: None

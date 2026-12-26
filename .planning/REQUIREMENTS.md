@@ -1,85 +1,85 @@
 # Requirements: JSON Crack JSON Diff
 
 **Defined:** 2026-12-26
-**Core Value:** Users can compare two JSON documents entirely in the browser and always see a trustworthy merged diff — including when they edit into invalid JSON after a valid comparison.
+**Core Value:** 用户能够完全在浏览器中比较两份 JSON 文档，并始终看到可信的合并差异——即使在进行有效比较后将输入编辑为非法 JSON 也是如此。
 
 ## v1 Requirements
 
-Requirements for the current release. Each maps to roadmap Phase 1.
+当前版本需求。每条需求均映射到路线图 Phase 1。
 
-### Input & Comparison
+### 输入与比较
 
-- [ ] **REQ-001**: User can provide both a Before and an After JSON document in the same diff run and view the comparison result of both. (AC-001)
-- [ ] **REQ-002**: Both Before and After input areas support pasting JSON text and selecting a local JSON file. (AC-002)
-- [ ] **REQ-003**: Diff accepts JSON input only; YAML, XML, CSV, and other formats are not accepted as diff input. (AC-002)
-- [ ] **REQ-004**: Comparison uses JSON semantic values and types; structural formatting whitespace, indentation, and newlines are not differences, while whitespace inside string values is preserved. (AC-004)
-- [ ] **REQ-005**: Object key order is ignored at every nesting depth; reordering object keys alone is not a difference, and objects are compared by key and corresponding semantic value. (AC-005)
-- [ ] **REQ-006**: Compare strictly by JSON type among object, array, string, number, boolean, and null; type changes are reported as differences (for example number `1` vs string `"1"` are not equal). (AC-006)
-- [ ] **REQ-007**: Numeric literals compare by JavaScript numeric semantics; different representations of the same numeric value are equal and not reported (for example `1` and `1.0`). (AC-007)
-- [ ] **REQ-008**: Arrays compare item by item by index starting at 0; nested objects and fields use the same rules; inserting an element shifts later indexes and may show changes at the same indexes, with no element realignment. (AC-008)
+- [ ] **REQ-001**: 用户可以在同一次 Diff 运行中同时提供 Before 和 After 两份 JSON 文档，并查看二者的比较结果。(AC-001)
+- [ ] **REQ-002**: Before 与 After 两个输入区域均支持粘贴 JSON 文本和选择本地 JSON 文件。(AC-002)
+- [ ] **REQ-003**: Diff 仅接受 JSON 输入；YAML、XML、CSV 及其他格式不能作为 Diff 输入。(AC-002)
+- [ ] **REQ-004**: 比较基于 JSON 的语义值与类型；格式化用的空白、缩进和换行不视为差异，而字符串值内部的空白予以保留。(AC-004)
+- [ ] **REQ-005**: 每一层嵌套都忽略对象键顺序；仅调整对象键顺序不构成差异，对象按键及其对应的语义值进行比较。(AC-005)
+- [ ] **REQ-006**: 按 JSON 类型（object、array、string、number、boolean、null）严格比较；类型变化报告为差异（例如数字 `1` 与字符串 `"1"` 不相等）。(AC-006)
+- [ ] **REQ-007**: 数值字面量按 JavaScript 数值语义比较；同一数值的不同表示视为相等且不报告差异（例如 `1` 与 `1.0`）。(AC-007)
+- [ ] **REQ-008**: 数组从索引 0 开始逐项比较；嵌套对象和字段遵循相同规则；插入元素会使后续索引偏移，并可能在同一索引处显示变化，不做元素重新对齐。(AC-008)
 
-### Display & Focus
+### 显示与聚焦
 
-- [ ] **REQ-009**: Results default to a single merged diff graph on the canvas with differences highlighted; tree view is optional and non-default; added, removed, modified, and type-changed items all appear in results; the original JSON is not modified. (AC-009, AC-011, AC-012, AC-013)
-- [ ] **REQ-010**: Fields or nodes present in Before but absent in After remain visible with their old values (not only After content), in both the diff canvas and tree view. (AC-006, AC-009, AC-012, AC-013)
-- [ ] **REQ-011**: Diff defaults to a merged single diff graph on the canvas, with tree view optional and non-default; neither view modifies the original JSON. (AC-011)
-- [ ] **REQ-012**: Provide a toggleable "only show changes" switch, default on; it applies to both the diff canvas and tree view and cannot bypass the diff canvas node limit. (AC-015, AC-016, AC-017, AC-018)
-- [ ] **REQ-013**: When "only show changes" is on, both views show only diff items and the necessary parent nodes on the path from the root to each diff item, hiding unchanged content while keeping structural context readable; when off, both views show the full content including unchanged items. (AC-015, AC-016, AC-017, AC-018)
-- [ ] **REQ-014**: For data in the thousand-to-thousands-of-lines range, users can focus on changes via the toggle to reduce the cost of locating differences; it applies to both views and cannot bypass the node limit (REQ-015). (AC-016, AC-017, AC-018)
-- [ ] **REQ-023**: The diff canvas shows a merged single diff graph: added is green with the new value; removed is red with dashed styling and the old value; modified is yellow showing "old → new"; type change is orange marking old and new types while showing old and new values; related edges follow state and cross-state edges default to the child node state; a legend is provided; the diff canvas is not clickable. Specific color values are not mandated. (AC-012, AC-014)
+- [ ] **REQ-009**: 结果默认在画布上显示单张合并差异图并高亮差异；树形视图可选且非默认；新增、删除、修改和类型变更项均出现在结果中；不修改原始 JSON。(AC-009, AC-011, AC-012, AC-013)
+- [ ] **REQ-010**: Before 中存在而 After 中缺失的字段或节点仍会保留并显示旧值（不仅显示 After 内容），在 Diff 画布与树形视图中均如此。(AC-006, AC-009, AC-012, AC-013)
+- [ ] **REQ-011**: Diff 默认在画布上显示合并后的单张差异图，树形视图可选且非默认；两种视图都不修改原始 JSON。(AC-011)
+- [ ] **REQ-012**: 提供可切换的“仅显示变更”开关，默认开启；该开关对 Diff 画布和树形视图均生效，且不能绕过 Diff 画布的节点上限。(AC-015, AC-016, AC-017, AC-018)
+- [ ] **REQ-013**: 当“仅显示变更”开启时，两种视图只显示差异项以及从根到各差异项路径上的必要父节点，隐藏未变化内容并保持结构上下文可读；关闭时，两种视图显示包含未变化项在内的完整内容。(AC-015, AC-016, AC-017, AC-018)
+- [ ] **REQ-014**: 对于一千至数千行规模的数据，用户可通过该开关聚焦变更，降低定位差异的成本；该开关对两种视图均生效，且不能绕过节点上限（REQ-015）。(AC-016, AC-017, AC-018)
+- [ ] **REQ-023**: Diff 画布显示合并后的单张差异图：新增为绿色并显示新值；删除为红色、虚线样式并显示旧值；修改为黄色并显示“旧值 → 新值”；类型变更为橙色，标记旧类型与新类型并同时显示旧值和新值；相关边跟随状态，跨状态边默认跟随子节点状态；提供图例；Diff 画布不可点击。不强制规定具体颜色值。(AC-012, AC-014)
 
-### Performance, Privacy & Reuse
+### 性能、隐私与复用
 
-- [ ] **REQ-015**: The single JSON canvas keeps its existing node limit and over-limit behavior. The diff canvas uses the same limit counted over all nodes in the merged diff graph, not Before and After summed. A diff-only over-limit fails outright: neither the diff canvas nor the tree view is shown, and the single JSON canvas is unaffected. The over-limit UI reuses the existing implementation and keeps the external upgrade link. (AC-017, AC-018, AC-024)
-- [ ] **REQ-016**: If a single JSON parse does not complete within 10 seconds, fail directly and show a parse-timeout message. (AC-019)
-- [ ] **REQ-017**: If diff computation exceeds 10 seconds, fail directly and show a too-long message, with no partial results. (AC-020)
-- [ ] **REQ-018**: Diff computation runs entirely locally in the browser and is not delegated to a server. (AC-021)
-- [ ] **REQ-019**: Before and After JSON content is never written to analytics events and is never uploaded to a server by the diff feature. (AC-021)
-- [ ] **REQ-020**: The pure diff algorithm and data model are extracted into an independent, reusable TypeScript shared module with no web-specific interaction dependency; the web app handles user interaction and display while preserving reuse capability. (AC-023)
+- [ ] **REQ-015**: 单份 JSON 画布保留现有节点上限和超限行为。Diff 画布沿用同一上限，按合并差异图中的全部节点数统计，而非将 Before 与 After 节点数相加。仅 Diff 超限时直接失败：Diff 画布和树形视图均不显示，单份 JSON 画布不受影响。超限 UI 复用现有实现，并保留外部升级链接。(AC-017, AC-018, AC-024)
+- [ ] **REQ-016**: 单次 JSON 解析在 10 秒内未完成时，直接失败并显示解析超时提示。(AC-019)
+- [ ] **REQ-017**: Diff 计算超过 10 秒时，直接失败并显示耗时过长提示，不展示部分结果。(AC-020)
+- [ ] **REQ-018**: Diff 计算完全在浏览器本地运行，不委托给服务器。(AC-021)
+- [ ] **REQ-019**: Before 与 After JSON 内容绝不写入分析事件，也不由 Diff 功能上传到服务器。(AC-021)
+- [ ] **REQ-020**: 纯 Diff 算法与数据模型抽取为独立、可复用的 TypeScript 共享模块，不依赖 Web 专用交互；Web 应用负责用户交互与展示，同时保留复用能力。(AC-023)
 
-### Layout, View Interaction & Parsing Boundaries
+### 布局、视图交互与解析边界
 
-- [ ] **REQ-028**: The two input areas are side by side; the default view is the merged single diff graph on the canvas, with tree view optional and non-default; neither view modifies the original JSON. Tree view uses the same color and old/new value rules as the diff canvas: added green with new value, removed red with old value, modified yellow with old and new values, type change orange with old/new values and old/new types. Specific color values are not mandated. (AC-011, AC-013)
-- [ ] **REQ-029**: Tree view provides no click, hover, popup, copy, or locate interactions; the diff canvas provides no click, hover, popup, copy, or locate interactions. Diff canvas interaction restrictions apply only to the diff canvas and do not affect the single JSON canvas. (AC-014, AC-024)
-- [ ] **REQ-030**: Diff supports standard JSON only: no comments or trailing commas; duplicate object keys use the last occurrence; syntax errors make input invalid; on parse failure, no diff runs and a parse error is shown. (AC-003, AC-010)
-- [ ] **REQ-031**: Scalar equality follows JavaScript `===` semantics with no string normalization, no case or internal-whitespace ignoring, and no Unicode special handling; huge integers, `-0`, and high-precision numbers follow native JavaScript behavior; no comparison-rule toggle is provided. (AC-007)
-- [ ] **REQ-032**: Diff adds no persistence: Before/After input content, diff results, "only show changes" toggle state, and diff canvas/tree view selection are not written to browser local or session storage; after refresh these are lost and view selection resets to the default diff canvas. (AC-022)
-- [ ] **REQ-033**: The diff flow provides no interrupt, partial results, or retry; parse errors are shown directly; reaching 10 seconds for parse or exceeding 10 seconds for diff fails directly. (AC-010, AC-019, AC-020)
+- [ ] **REQ-028**: 两个输入区域并排显示；默认视图为画布上的合并单张差异图，树形视图可选且非默认；两种视图都不修改原始 JSON。树形视图采用与 Diff 画布相同的颜色及旧值/新值规则：新增为绿色并显示新值，删除为红色并显示旧值，修改为黄色并显示旧值和新值，类型变更为橙色并显示旧值/新值及旧类型/新类型。不强制规定具体颜色值。(AC-011, AC-013)
+- [ ] **REQ-029**: 树形视图不提供点击、悬停、弹窗、复制或定位交互；Diff 画布不提供点击、悬停、弹窗、复制或定位交互。Diff 画布的交互限制仅适用于 Diff 画布，不影响单份 JSON 画布。(AC-014, AC-024)
+- [ ] **REQ-030**: Diff 仅支持标准 JSON：不支持注释或尾随逗号；重复对象键以最后一次出现为准；语法错误使输入非法；解析失败时不运行 Diff 并显示解析错误。(AC-003, AC-010)
+- [ ] **REQ-031**: 标量相等性遵循 JavaScript `===` 语义，不做字符串规范化、忽略大小写或内部空白，也不对 Unicode 做特殊处理；超大整数、`-0` 和高精度数字遵循 JavaScript 原生行为；不提供比较规则开关。(AC-007)
+- [ ] **REQ-032**: Diff 不增加持久化：Before/After 输入内容、Diff 结果、“仅显示变更”开关状态以及 Diff 画布/树形视图选择均不写入浏览器 localStorage 或 sessionStorage；刷新后这些内容丢失，视图选择恢复为默认 Diff 画布。(AC-022)
+- [ ] **REQ-033**: Diff 流程不提供中断、部分结果或重试；解析错误直接显示；解析达到 10 秒或 Diff 超过 10 秒时直接失败。(AC-010, AC-019, AC-020)
 
-### Change Request CR-01
+### 变更需求 CR-01
 
-- [ ] **REQ-CR01**: Editing an input updates text only; parsing, validation, and comparison run only after clicking "Compare". With an existing valid result and current invalid input, the result area must display `Last valid result (current input is invalid)` and keep the previous valid diff graph and original summary; each input side reports its own parse error, with both errors shown simultaneously when both sides are invalid. After both sides are valid and re-compared, remove the old-result notice and both side errors and update to the new comparison result (including a zero diff count). On first-compare error, show an empty state and the offending side's error with no old-result notice. Diff timeout or node-limit keeps existing failure behavior and messaging without the old-result notice. (AC-CR01-1, AC-CR01-2, AC-CR01-3, AC-CR01-4)
+- [ ] **REQ-CR01**: 编辑输入只更新文本；仅在点击“Compare”后才执行解析、校验和比较。已有有效结果且当前输入非法时，结果区域必须显示 `Last valid result (current input is invalid)`，并保留上次有效的差异图与原摘要；每个输入侧分别报告自身的解析错误，两侧同时非法时同时显示两侧错误。两侧恢复合法并重新比较后，移除旧结果提示和两侧错误，并更新为新的比较结果（包括差异归零）。首次比较即出错时，显示空状态和出错侧错误，不显示旧结果提示。Diff 超时或节点上限沿用现有失败行为与提示，不显示旧结果提示。(AC-CR01-1, AC-CR01-2, AC-CR01-3, AC-CR01-4)
 
 ## v2 Requirements
 
-Deferred to a future release. Tracked but not in the current roadmap.
+延后到未来版本。已跟踪，但不属于当前路线图。
 
-### Deferred Rules
+### 延后规则
 
-- **REQ-021**: Pure field-order change detection and reporting are not implemented this round.
-- **REQ-022**: Element alignment (including by `id` or business key) and move detection are not implemented this round.
-- **REQ-024**: URL fetching as Diff input is not supported this round.
-- **REQ-025**: Conversion of YAML, XML, CSV, and other formats into JSON Diff is not included this round.
-- **REQ-026**: VS Code extension integration is not delivered or accepted this round.
-- **REQ-027**: Strict offline enforcement and restrictions on non-Diff external resources or browser storage are not required this round, beyond the Diff privacy and persistence constraints.
+- **REQ-021**: 本轮不实现纯字段顺序变更检测与报告。
+- **REQ-022**: 本轮不实现元素对齐（包括按 `id` 或业务键）与移动检测。
+- **REQ-024**: 本轮不支持将 URL 抓取作为 Diff 输入。
+- **REQ-025**: 本轮不包含将 YAML、XML、CSV 及其他格式转换为 JSON Diff。
+- **REQ-026**: 本轮不交付也不验收 VS Code 扩展集成。
+- **REQ-027**: 除 Diff 隐私与持久化约束外，本轮不要求严格离线限制，也不限制非 Diff 外部资源或浏览器存储。
 
 ## Out of Scope
 
-Explicitly excluded. Documented to prevent scope creep.
+明确排除。记录在案以防止范围蔓延。
 
-| Feature | Reason |
+| 功能 | 原因 |
 |---------|--------|
-| VS Code extension integration | Deferred (REQ-026); web app only this round |
-| YAML/XML/CSV conversion | Deferred (REQ-025) |
-| URL fetching as Diff input | Deferred (REQ-024) |
-| Field-order-only change detection | Deferred (REQ-021) |
-| Element alignment / move detection | Deferred (REQ-022) |
-| Strict offline enforcement / broader privacy audit | Deferred (REQ-027) |
-| Re-planning the greenfield JSON Diff build | Baseline already implemented; Phase 1 is delivery/verification for CR-01 plus tests and regression |
+| VS Code 扩展集成 | 延后（REQ-026）；本轮仅面向 Web 应用 |
+| YAML/XML/CSV 转换 | 延后（REQ-025） |
+| 将 URL 抓取作为 Diff 输入 | 延后（REQ-024） |
+| 仅字段顺序变更检测 | 延后（REQ-021） |
+| 元素对齐 / 移动检测 | 延后（REQ-022） |
+| 严格离线约束 / 更广泛的隐私审计 | 延后（REQ-027） |
+| 重新规划从零构建 JSON Diff | 基线已实现；Phase 1 是 CR-01 加测试与回归的交付/验证阶段 |
 
 ## Traceability
 
-Which phases cover which requirements. Updated during roadmap creation.
+哪些阶段覆盖哪些需求。在路线图创建期间更新。
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
@@ -112,12 +112,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REQ-033 | Phase 1 | Pending |
 | REQ-CR01 | Phase 1 | Pending |
 
-**Coverage:**
-- v1 requirements: 28 total
-- Mapped to phases: 28
-- Unmapped: 0 ✓
-- Deferred (v2) requirements: 6 (not mapped to the current roadmap)
+**覆盖情况：**
+- v1 需求：28 条
+- 已映射到阶段：28 条
+- 未映射：0 条 ✓
+- 延后（v2）需求：6 条（未映射到当前路线图）
 
 ---
-*Requirements defined: 2026-12-26*
-*Last updated: 2026-12-26 after roadmap creation (Phase 1 coverage)*
+*需求定义日期：2026-12-26*
+*最后更新：2026-12-26，路线图创建后（Phase 1 覆盖）*
