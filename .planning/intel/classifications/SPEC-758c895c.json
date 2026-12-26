@@ -1,0 +1,26 @@
+{
+  "source_path": "/home/zhengguoxian/prompt_to_harness_shenlan/jsoncrack.com/docs/specs/SPEC.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "JSON Crack 网页版 JSON Diff 规格说明",
+  "summary": "Specifies JSON Crack web JSON Diff input, comparison, visualization, performance, privacy, persistence, and CR-01 behavior.",
+  "scope": [
+    "JSON Crack web app",
+    "JSON Diff",
+    "JSON comparison",
+    "Diff canvas",
+    "tree view",
+    "CR-01",
+    "node limits and timeouts",
+    "privacy and persistence",
+    "TypeScript shared module"
+  ],
+  "cross_refs": [
+    "docs/specs/BRIEF.md",
+    "docs/specs/sources/requirement-note.md"
+  ],
+  "locked": false,
+  "precedence": 0,
+  "notes": ""
+}

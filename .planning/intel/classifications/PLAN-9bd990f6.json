@@ -1,0 +1,13 @@
+{
+  "source_path": "/home/zhengguoxian/prompt_to_harness_shenlan/jsoncrack.com/docs/specs/PLAN.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "JSON Crack 网页版 JSON Diff 实施计划",
+  "summary": "Implementation plan for adding a standalone JSON Diff feature to JSON Crack web, covering diff model, graph mapping, /diff route, verification, and CR-01.",
+  "scope": ["JSON Diff", "/diff route", "diff model", "merged graph mapping", "JSONCrack component", "Web Worker", "node limit", "CR-01"],
+  "cross_refs": ["docs/specs/SPEC.md", "docs/specs/ACCEPTANCE.md", "docs/specs/BRIEF.md", "docs/specs/fixtures/INDEX.md", "CONTRIBUTING.md"],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}
