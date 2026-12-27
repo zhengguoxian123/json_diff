@@ -197,6 +197,7 @@ export const FieldError = styled.div`
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
   padding: 10px 12px;
   border: 1px solid #fecaca;
   border-radius: 9px;
@@ -204,6 +205,7 @@ export const FieldError = styled.div`
   color: #991b1b;
   font-size: 13px;
   line-height: 1.45;
+  overflow-wrap: anywhere;
   word-break: break-word;
 `;
 
@@ -220,10 +222,13 @@ export const ActionsRow = styled.div`
 `;
 
 export const StatusText = styled.p`
+  min-width: 0;
+  max-width: 100%;
   min-height: 20px;
   margin: 0;
   color: #4b5563;
   font-size: 13px;
+  overflow-wrap: anywhere;
 `;
 
 export const ResultSection = styled.section`
@@ -237,22 +242,27 @@ export const ResultSection = styled.section`
 
 export const ResultHeader = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: center;
   justify-content: space-between;
+  min-width: 0;
   padding: 14px 18px;
   border-bottom: 1px solid #edf0f3;
   background: #fbfcfd;
 `;
 
 export const ResultTitle = styled.h2`
+  min-width: 0;
   margin: 0;
   color: #161b22;
   font-size: 17px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 `;
 
 export const StatusBadge = styled.span`
+  max-width: 100%;
   padding: 4px 10px;
   border-radius: 999px;
   background: #eef2f7;
@@ -274,6 +284,11 @@ export const StatusBadge = styled.span`
   &[data-tone="error"] {
     background: #fee2e2;
     color: #991b1b;
+  }
+
+  @media only screen and (max-width: 480px) {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 `;
 
@@ -624,6 +639,7 @@ export const CanvasPlaceholder = styled.div`
 `;
 
 export const StaleNotice = styled.div`
+  min-width: 0;
   padding: 10px 12px;
   border: 1px solid #fde68a;
   border-radius: 9px;
@@ -631,6 +647,8 @@ export const StaleNotice = styled.div`
   color: #92400e;
   font-size: 13px;
   line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 `;
 
 export const EmptyState = styled.div`
