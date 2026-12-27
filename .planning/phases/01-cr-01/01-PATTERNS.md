@@ -1,36 +1,36 @@
-# Phase 1: CR-01 行为修复与测试覆盖 - Pattern Map
+# Phase 1: CR-01 行为修复与测试覆盖 - 模式映射（Pattern Map）
 
-**Mapped:** 2026-12-27
-**Files analyzed:** 13 (10 in-place source/style touchpoints + 3 new test files)
-**Analogs found:** 13 / 13
+**映射日期：** 2026-12-27
+**分析文件数：** 13（10 个原地源代码/样式触点 + 3 个新测试文件）
+**找到类似实现：** 13 / 13
 
-> Scope note: `apps/www/src/features/diff/styles.ts` is included as a conditional in-place touchpoint because the UI contract requires 360px title/badge wrapping; all other planned production changes stay inside the existing diff feature and do not change the shared diff package, graph renderer, or `/editor`.
+> 范围说明：由于 UI 契约要求在 360px 下让标题和徽标换行，因此 `apps/www/src/features/diff/styles.ts` 被列为条件性的原地修改触点；其余计划中的生产代码改动都限定在现有 diff 功能内，不会修改共享 diff 包、图渲染器或 `/editor`。
 
-## File Classification
+## 文件分类（File Classification）
 
-| New/Modified File | Role | Data Flow | Closest Analog | Match Quality |
+| 新增/修改文件 | 角色 | 数据流 | 最接近的类似实现 | 匹配质量 |
 |---|---|---|---|---|
-| `apps/www/src/features/diff/types.ts` | model | request-response | `apps/www/src/features/diff/types.ts:6-41` | exact (in-place) |
-| `apps/www/src/features/diff/state.ts` | store | event-driven | `apps/www/src/features/diff/state.ts:4-195` | exact (in-place) |
-| `apps/www/src/features/diff/messages.ts` | utility | transform | `apps/www/src/features/diff/messages.ts:3-39` | exact (in-place) |
-| `apps/www/src/features/diff/diff.worker.ts` | service | request-response | `apps/www/src/features/diff/diff.worker.ts:11-45` | exact (in-place) |
-| `apps/www/src/features/diff/runtime.ts` | service | event-driven | `apps/www/src/features/diff/runtime.ts:13-157` | exact (in-place) |
-| `apps/www/src/features/diff/useDiffComparison.ts` | hook | request-response | `apps/www/src/features/diff/useDiffComparison.ts:10-122` | exact (in-place) |
-| `apps/www/src/features/diff/DiffPage.tsx` | component | request-response | `apps/www/src/features/diff/DiffPage.tsx:22-119` | exact (in-place) |
-| `apps/www/src/features/diff/DiffInputPanel.tsx` | component | request-response | `apps/www/src/features/diff/DiffInputPanel.tsx:31-95` | exact (in-place) |
-| `apps/www/src/features/diff/DiffResult.tsx` | component | request-response | `apps/www/src/features/diff/DiffResult.tsx:49-215`; viewport analog `packages/jsoncrack-react/src/JSONCrackComponent.tsx:128-136` | exact + role-match (viewport) |
-| `apps/www/src/features/diff/styles.ts` | config | transform | `apps/www/src/features/diff/styles.ts:196-295,601-676` | exact (in-place, conditional) |
-| `apps/www/test/diff-state.test.mjs` | test | event-driven | `packages/jsoncrack-react/test/diff-model.test.mjs:1-55,374-417` | role-match |
-| `apps/www/test/diff-runtime.test.mjs` | test | event-driven | `packages/jsoncrack-react/test/diff-model.test.mjs:1-17`; seam analog `apps/www/src/features/diff/runtime.ts:13-34,56-157` | role-match |
-| `apps/www/test/diff-worker.test.mjs` | test | request-response | `packages/jsoncrack-react/test/diff-model.test.mjs:1-17,374-417`; handler analog `apps/www/src/features/diff/diff.worker.ts:11-45` | role-match |
+| `apps/www/src/features/diff/types.ts` | 模型 | 请求-响应 | `apps/www/src/features/diff/types.ts:6-41` | 精确（原地修改） |
+| `apps/www/src/features/diff/state.ts` | 存储 | 事件驱动 | `apps/www/src/features/diff/state.ts:4-195` | 精确（原地修改） |
+| `apps/www/src/features/diff/messages.ts` | 工具 | 转换 | `apps/www/src/features/diff/messages.ts:3-39` | 精确（原地修改） |
+| `apps/www/src/features/diff/diff.worker.ts` | 服务 | 请求-响应 | `apps/www/src/features/diff/diff.worker.ts:11-45` | 精确（原地修改） |
+| `apps/www/src/features/diff/runtime.ts` | 服务 | 事件驱动 | `apps/www/src/features/diff/runtime.ts:13-157` | 精确（原地修改） |
+| `apps/www/src/features/diff/useDiffComparison.ts` | Hook | 请求-响应 | `apps/www/src/features/diff/useDiffComparison.ts:10-122` | 精确（原地修改） |
+| `apps/www/src/features/diff/DiffPage.tsx` | 组件 | 请求-响应 | `apps/www/src/features/diff/DiffPage.tsx:22-119` | 精确（原地修改） |
+| `apps/www/src/features/diff/DiffInputPanel.tsx` | 组件 | 请求-响应 | `apps/www/src/features/diff/DiffInputPanel.tsx:31-95` | 精确（原地修改） |
+| `apps/www/src/features/diff/DiffResult.tsx` | 组件 | 请求-响应 | `apps/www/src/features/diff/DiffResult.tsx:49-215`；视口类似实现 `packages/jsoncrack-react/src/JSONCrackComponent.tsx:128-136` | 精确 + 角色匹配（视口） |
+| `apps/www/src/features/diff/styles.ts` | 配置 | 转换 | `apps/www/src/features/diff/styles.ts:196-295,601-676` | 精确（原地修改，条件性） |
+| `apps/www/test/diff-state.test.mjs` | 测试 | 事件驱动 | `packages/jsoncrack-react/test/diff-model.test.mjs:1-55,374-417` | 角色匹配 |
+| `apps/www/test/diff-runtime.test.mjs` | 测试 | 事件驱动 | `packages/jsoncrack-react/test/diff-model.test.mjs:1-17`；接缝类似实现 `apps/www/src/features/diff/runtime.ts:13-34,56-157` | 角色匹配 |
+| `apps/www/test/diff-worker.test.mjs` | 测试 | 请求-响应 | `packages/jsoncrack-react/test/diff-model.test.mjs:1-17,374-417`；处理器类似实现 `apps/www/src/features/diff/diff.worker.ts:11-45` | 角色匹配 |
 
-## Pattern Assignments
+## 模式分配（Pattern Assignments）
 
-### `apps/www/src/features/diff/types.ts` (model, request-response)
+### `apps/www/src/features/diff/types.ts`（模型，请求-响应）
 
-**Analog:** `apps/www/src/features/diff/types.ts` (current discriminated-union contracts)
+**类似实现：** `apps/www/src/features/diff/types.ts`（当前的可辨识联合契约）
 
-**Imports pattern** (lines 1-4):
+**导入模式（第 1-4 行）：**
 ```typescript
 import type { DiffModel } from "jsoncrack-react";
 
@@ -38,7 +38,7 @@ export type DiffSide = "before" | "after";
 export type DiffStage = DiffSide | "diff";
 ```
 
-**Core contract pattern** (lines 6-16, 18-22, 31-41):
+**核心契约模式（第 6-16、18-22、31-41 行）：**
 ```typescript
 export interface DiffWorkerRequest {
   type: "compare";
@@ -59,22 +59,22 @@ export type DiffError =
   | { kind: "diff"; message: string };
 ```
 
-**Target shape to preserve semantics** (research reference: `01-RESEARCH.md:417-489`):
-- Replace the single-side `parse-error` worker response with a multi-side parse outcome (`errors: Partial<Record<DiffSide, string>>`) so both Before and After can report independently.
-- Replace the single `error: DiffError | null` state slot with independent per-side errors plus a separate runtime/global error slot. Keep `DiffModel`, `DiffStage`, `DiffNodeLimit`, and `DiffComparisonStatus` naming conventions.
-- Keep all message/action variants discriminated by `type` or `kind`, matching the existing downstream switches in `state.ts` and `runtime.ts`.
+**需要保持语义的目标形态（研究参考：`01-RESEARCH.md:417-489`）：**
+- 把单侧的 `parse-error` Worker 响应替换为多侧解析结果（`errors: Partial<Record<DiffSide, string>>`），使 Before 和 After 可以各自独立报告错误。
+- 把单一的 `error: DiffError | null` 状态槽替换为各侧独立的错误，再加一个独立的运行时/全局错误槽。保持 `DiffModel`、`DiffStage`、`DiffNodeLimit` 和 `DiffComparisonStatus` 的命名约定。
+- 所有消息和 Action 变体继续通过 `type` 或 `kind` 区分，并与 `state.ts`、`runtime.ts` 中现有的下游分支保持一致。
 
-**Error handling pattern:** Every failure is represented as data in a union, never thrown across module boundaries. The worker, runtime, reducer, and UI all switch on the same variant names; keep those names synchronized.
+**错误处理模式：** 所有失败都以联合类型中的数据表示，绝不在模块边界抛出异常。Worker、运行时、Reducer 和 UI 都基于同一组变体名称进行分支判断，并保持这些名称同步。
 
-**Validation:** TypeScript strict mode is enabled in `apps/www/tsconfig.json`; prefer exhaustive handling in `state.ts`, `runtime.ts`, and the worker over ad hoc error objects.
+**验证：** `apps/www/tsconfig.json` 已启用 TypeScript 严格模式；优先在 `state.ts`、`runtime.ts` 和 Worker 中做穷尽式处理，而不是使用临时的错误对象。
 
 ---
 
-### `apps/www/src/features/diff/state.ts` (store, event-driven)
+### `apps/www/src/features/diff/state.ts`（存储，事件驱动）
 
-**Analog:** `apps/www/src/features/diff/state.ts` (pure reducer and selectors)
+**类似实现：** `apps/www/src/features/diff/state.ts`（纯 Reducer 与选择器）
 
-**Imports and initial-state pattern** (lines 1-27):
+**导入与初始状态模式（第 1-27 行）：**
 ```typescript
 import type { DiffModel } from "jsoncrack-react";
 import type { DiffComparisonState, DiffError, DiffSide } from "./types";
@@ -105,7 +105,7 @@ export type DiffComparisonAction =
   | { type: "limit-exceeded"; nodeCount: number; limit: number };
 ```
 
-**Reducer pattern** (lines 53-114, 148-166):
+**Reducer 模式（第 53-114、148-166 行）：**
 ```typescript
 export function diffComparisonReducer(
   state: DiffComparisonState,
@@ -134,7 +134,7 @@ export function diffComparisonReducer(
 }
 ```
 
-**Selector pattern** (lines 169-195):
+**选择器模式（第 169-195 行）：**
 ```typescript
 export function getSideErrorMessage(error: DiffError | null, side: DiffSide): string | null {
   if (!error) return null;
@@ -144,25 +144,25 @@ export function getSideErrorMessage(error: DiffError | null, side: DiffSide): st
 }
 ```
 
-**Required transition rules to implement in this file:**
-- `text-changed` and `file-loaded` only update text/name (and clear that side's filename on text edit); do not clear side errors, runtime errors, status, stage, model, or limit.
-- `started` clears both side errors and the runtime error, sets `status: "running"` and `stage: "before"`, and preserves the previous model.
-- `file-error` clears only that side's text/name, sets only that side's file error, preserves the other side's error and the previous model.
-- A multi-side parse outcome atomically sets both side error slots while preserving the previous model; a successful outcome atomically replaces the model and clears all errors.
-- `diff-error`, `diff-timeout`, and `parse-timeout` must not be classified as a stale-result notice trigger; `parse-timeout` belongs to the affected side, but only `parse`/`file` side errors qualify for the exact stale notice.
-- `limit-exceeded` clears visible results and side errors, as it does today.
+**本文件需要实现的状态转换规则：**
+- `text-changed` 和 `file-loaded` 只更新文本/文件名（手动编辑文本时清除该侧文件名）；不要清除单侧错误、运行时错误、状态、阶段、模型或节点上限。
+- `started` 清除两侧错误和运行时错误，设置 `status: "running"`、`stage: "before"`，并保留之前的模型。
+- `file-error` 只清除该侧的文本/文件名，只设置该侧的文件错误，同时保留另一侧错误和之前的模型。
+- 多侧解析结果会原子地设置两侧错误槽，同时保留之前的模型；成功结果会原子地替换模型并清除全部错误。
+- `diff-error`、`diff-timeout` 和 `parse-timeout` 不得被判定为触发旧结果提示；`parse-timeout` 归属受影响的一侧，但只有 `parse`/`file` 单侧错误才符合精确旧结果提示条件。
+- `limit-exceeded` 清除可见结果和单侧错误，与当前行为保持一致。
 
-**Error handling pattern:** Return a new state object for every event; never mutate `state`. Keep the reducer free of React and DOM imports so Node 24 can import it directly.
+**错误处理模式：** 每次事件都返回新的状态对象，绝不修改原 `state`。保持 Reducer 不依赖 React 和 DOM 导入，使 Node 24 可以直接导入测试。
 
-**Validation:** Export pure derived selectors for badge label, stale-notice visibility/text, side error lookup, and global error lookup so JSX components stay declarative and tests avoid DOM dependencies.
+**验证：** 为徽标文案、旧结果提示的可见性/文案、单侧错误查找和全局错误查找导出纯派生选择器，让 JSX 组件保持声明式，并让测试不依赖 DOM。
 
 ---
 
-### `apps/www/src/features/diff/messages.ts` (utility, transform)
+### `apps/www/src/features/diff/messages.ts`（工具，转换）
 
-**Analog:** `apps/www/src/features/diff/messages.ts` (centralized copy and stage labels)
+**类似实现：** `apps/www/src/features/diff/messages.ts`（集中管理文案和阶段标签）
 
-**Imports and stage-label pattern** (lines 1-17):
+**导入与阶段标签模式（第 1-17 行）：**
 ```typescript
 import type { DiffComparisonState, DiffStage } from "./types";
 
@@ -174,7 +174,7 @@ export const getStageLabel = (stage: DiffStage | null): string => {
 };
 ```
 
-**Current status-text pattern** (lines 19-39):
+**当前状态文本模式（第 19-39 行）：**
 ```typescript
 export const getComparisonStatusText = (state: DiffComparisonState): string => {
   if (state.status === "running") return getStageLabel(state.stage);
@@ -189,21 +189,21 @@ export const getComparisonStatusText = (state: DiffComparisonState): string => {
 };
 ```
 
-**Pattern to extend:** Keep all user-facing copy here (or in `state.ts` when it is a logical selector). Add pure helpers for:
-- Result badge label/tone with deterministic priority: `Node limit exceeded` > `Comparing` > `Invalid JSON` > `Failed` > `Ready`/`No differences` > `Idle`.
-- Exact stale notice: `Last valid result (current input is invalid)` — only when a model exists and at least one side has a `parse` or `file` error.
-- No-model parse/file failure title: `No comparison result`; omit body text in that state.
-- Keep existing stage labels and file/runtime error copy unchanged.
+**需要扩展的模式：** 把所有面向用户的文案保留在这里（如果属于逻辑选择器，也可以放在 `state.ts`）。新增以下纯辅助函数：
+- 结果徽标文案/色调，按确定性优先级选择：`Node limit exceeded` > `Comparing` > `Invalid JSON` > `Failed` > `Ready`/`No differences` > `Idle`。
+- 精确旧结果提示：`Last valid result (current input is invalid)`——仅当已有模型且至少一侧存在 `parse` 或 `file` 错误时显示。
+- 无模型解析/文件失败标题：`No comparison result`；该状态下不显示说明正文。
+- 保持现有阶段标签以及文件/运行时错误文案不变。
 
-**Validation:** These helpers must remain plain functions with no JSX imports so `apps/www/test/diff-state.test.mjs` can import and assert them directly.
+**验证：** 这些辅助函数必须保持为普通函数且不导入 JSX，以便 `apps/www/test/diff-state.test.mjs` 可以直接导入并断言。
 
 ---
 
-### `apps/www/src/features/diff/diff.worker.ts` (service, request-response)
+### `apps/www/src/features/diff/diff.worker.ts`（服务，请求-响应）
 
-**Analog:** `apps/www/src/features/diff/diff.worker.ts` (worker registration and stage protocol)
+**类似实现：** `apps/www/src/features/diff/diff.worker.ts`（Worker 注册与阶段协议）
 
-**Imports and scope pattern** (lines 1-9):
+**导入与作用域模式（第 1-9 行）：**
 ```typescript
 import { compareJsonValues, parseStrictJson } from "jsoncrack-react/diff";
 import type { DiffWorkerRequest, DiffWorkerResponse } from "./types";
@@ -216,7 +216,7 @@ interface DiffWorkerScope {
 const scope = self as unknown as DiffWorkerScope;
 ```
 
-**Current handler pattern** (lines 11-45):
+**当前处理器模式（第 11-45 行）：**
 ```typescript
 scope.onmessage = event => {
   const request = event.data;
@@ -248,21 +248,21 @@ scope.onmessage = event => {
 };
 ```
 
-**Required handler pattern** (research reference: `01-RESEARCH.md:368-416`):
-- Export a pure request handler such as `handleDiffWorkerRequest(request, post)` that can be called by Node tests without a Worker global.
-- Parse Before, post stage `after`, parse After regardless of the Before result, collect both errors, and post one multi-side parse failure only when at least one side failed.
-- Post stage `diff` only after both parses succeed; run `compareJsonValues` inside `try/catch`; preserve the exact fallback `Unable to calculate differences.`.
-- Guard module-level `self` registration with `if (typeof self !== "undefined")` so importing the module in Node does not throw.
+**要求的处理器模式（研究参考：`01-RESEARCH.md:368-416`）：**
+- 导出纯请求处理器，例如 `handleDiffWorkerRequest(request, post)`，使 Node 测试无需 Worker 全局对象即可调用。
+- 解析 Before，发送 `stage: after`，无论 Before 结果如何都继续解析 After，收集两侧错误，并且只有至少一侧失败时才发送一条多侧解析失败消息。
+- 只有两侧解析都成功后才发送 `stage: diff`；在 `try/catch` 中运行 `compareJsonValues`；保留精确回退文案 `Unable to calculate differences.`。
+- 用 `if (typeof self !== "undefined")` 保护模块级的 `self` 注册，避免在 Node 中导入时抛错。
 
-**Validation:** `jsoncrack-react/diff` resolves to the built `dist/diff.js`; run `corepack pnpm --filter jsoncrack-react build` before worker tests.
+**验证：** `jsoncrack-react/diff` 会解析到构建产物 `dist/diff.js`；运行 Worker 测试前先执行 `corepack pnpm --filter jsoncrack-react build`。
 
 ---
 
-### `apps/www/src/features/diff/runtime.ts` (service, event-driven)
+### `apps/www/src/features/diff/runtime.ts`（服务，事件驱动）
 
-**Analog:** `apps/www/src/features/diff/runtime.ts` (worker lifecycle, timers, cancellation, injected seams)
+**类似实现：** `apps/www/src/features/diff/runtime.ts`（Worker 生命周期、计时器、取消与注入接缝）
 
-**Injection-seam pattern** (lines 13-34):
+**注入接缝模式（第 13-34 行）：**
 ```typescript
 export interface DiffTimerApi {
   setTimeout: (handler: () => void, timeout: number) => unknown;
@@ -283,7 +283,7 @@ export type DiffRuntimeOutcome =
   | { kind: "cancelled" };
 ```
 
-**Stage timeout and settle-once pattern** (lines 44-54, 79-131):
+**阶段超时与只结算一次模式（第 44-54、79-131 行）：**
 ```typescript
 const getTimeoutMessage = (stage: DiffStage): string => {
   if (stage === "before") return "Before JSON parsing timed out after 10 seconds.";
@@ -320,19 +320,19 @@ worker.onmessage = event => {
 };
 ```
 
-**Pattern to extend:** Add an injected `onStage?: (stage: DiffSide | "diff") => void` callback to `DiffRuntimeOptions`; call it when a `stage` message arrives and immediately re-arm the watchdog. Extend the parse outcome to carry both sides and keep timeout/cancel/settle-once ownership in this module.
+**需要扩展的模式：** 在 `DiffRuntimeOptions` 中增加注入的 `onStage?: (stage: DiffSide | "diff") => void` 回调；收到 `stage` 消息时调用它，并立即重新启动看门狗。扩展解析结果使其携带两侧信息，并把超时/取消/只结算一次的所有权保留在本模块中。
 
-**Error handling pattern** (lines 67-77, 133-149): worker creation failure, worker `onerror`, and `postMessage` failure all resolve to `{ kind: "diff-error", message }`; never reject the promise. Cancellation resolves `{ kind: "cancelled" }` and late messages are ignored via the `settled` guard.
+**错误处理模式（第 67-77、133-149 行）：** Worker 创建失败、Worker `onerror` 和 `postMessage` 失败都解析为 `{ kind: "diff-error", message }`，绝不 reject Promise。取消解析为 `{ kind: "cancelled" }`，并且通过 `settled` 保护忽略迟到消息。
 
-**Validation:** `runDiffComparison` accepts `createWorker`, `timers`, and `timeoutMs`, so tests must use a fake worker and fake clock instead of real workers or wall time.
+**验证：** `runDiffComparison` 接受 `createWorker`、`timers` 和 `timeoutMs`，因此测试必须使用假 Worker 和假时钟，而不是真实 Worker 或真实等待时间。
 
 ---
 
-### `apps/www/src/features/diff/useDiffComparison.ts` (hook, request-response)
+### `apps/www/src/features/diff/useDiffComparison.ts`（Hook，请求-响应）
 
-**Analog:** `apps/www/src/features/diff/useDiffComparison.ts` (reducer dispatch + worker lifecycle)
+**类似实现：** `apps/www/src/features/diff/useDiffComparison.ts`（Reducer 分发 + Worker 生命周期）
 
-**Imports pattern** (lines 1-6):
+**导入模式（第 1-6 行）：**
 ```typescript
 import React from "react";
 import { mapDiffToGraph } from "jsoncrack-react/diff";
@@ -342,7 +342,7 @@ import { diffComparisonReducer, initialDiffComparisonState } from "./state";
 import type { DiffSide } from "./types";
 ```
 
-**File validation/read pattern** (lines 8, 29-62):
+**文件校验/读取模式（第 8、29-62 行）：**
 ```typescript
 const isJsonFile = (file: File): boolean => file.name.toLowerCase().endsWith(".json");
 
@@ -369,7 +369,7 @@ try {
 }
 ```
 
-**Compare lifecycle pattern** (lines 64-114):
+**Compare 生命周期模式（第 64-114 行）：**
 ```typescript
 const compare = React.useCallback(async () => {
   if (isRunning) return;
@@ -394,20 +394,20 @@ const compare = React.useCallback(async () => {
 }, [isRunning, maxRenderableNodes, state.afterText, state.beforeText]);
 ```
 
-**Pattern to extend:**
-- Pass `onStage` into `runDiffComparison`, and dispatch `stage-changed` only while `runIdRef.current === runId`.
-- Handle the multi-side parse outcome in one dispatch; preserve the active-run and file-read sequence guards.
-- Keep the node-limit check on `mapDiffToGraph(outcome.model)` before filtering, as it is today.
+**需要扩展的模式：**
+- 把 `onStage` 传入 `runDiffComparison`，并且只在 `runIdRef.current === runId` 时分发 `stage-changed`。
+- 用一次 dispatch 处理多侧解析结果；保留当前运行和文件读取的序号保护。
+- 保持当前做法：在过滤前先对 `mapDiffToGraph(outcome.model)` 执行节点上限检查。
 
-**Validation:** Input edits and file reads never call `compare`; the hook only dispatches input events until the Compare action explicitly invokes `runDiffComparison`.
+**验证：** 输入编辑和文件读取绝不调用 `compare`；在 Compare 动作显式调用 `runDiffComparison` 之前，Hook 只分发输入事件。
 
 ---
 
-### `apps/www/src/features/diff/DiffPage.tsx` (component, request-response)
+### `apps/www/src/features/diff/DiffPage.tsx`（组件，请求-响应）
 
-**Analog:** `apps/www/src/features/diff/DiffPage.tsx` (page composition and form submit)
+**类似实现：** `apps/www/src/features/diff/DiffPage.tsx`（页面组装与表单提交）
 
-**Imports pattern** (lines 1-20):
+**导入模式（第 1-20 行）：**
 ```typescript
 import React from "react";
 import Head from "next/head";
@@ -421,7 +421,7 @@ import { getSideErrorMessage } from "./state";
 import { useDiffComparison } from "./useDiffComparison";
 ```
 
-**Submit and state wiring pattern** (lines 22-29):
+**提交与状态接线模式（第 22-29 行）：**
 ```typescript
 export const DiffPage = () => {
   const maxRenderableNodes = Number.isFinite(SUPPORTED_LIMIT) ? SUPPORTED_LIMIT : 1500;
@@ -433,7 +433,7 @@ export const DiffPage = () => {
   };
 ```
 
-**Per-side input wiring** (lines 57-82):
+**单侧输入接线（第 57-82 行）：**
 ```tsx
 <DiffInputPanel
   side="before"
@@ -448,7 +448,7 @@ export const DiffPage = () => {
 />
 ```
 
-**Result composition** (lines 108-115):
+**结果区域组装（第 108-115 行）：**
 ```tsx
 <DiffResult
   model={state.model}
@@ -460,21 +460,21 @@ export const DiffPage = () => {
 />
 ```
 
-**Pattern to extend:**
-- Own `viewMode` (`"canvas" | "tree"`), `onlyChanges` (default `true`), and a `resetViewportToken` in `DiffPage` (or the comparison hook).
-- In the Compare handler, synchronously reset view to Canvas, Only changes to On, and increment the viewport token before/while starting the comparison.
-- Pass controlled view/filter values, their setters, and the token to `DiffResult`; pass the two side errors separately so both can render.
-- Keep the existing `Button` loading/disabled state and `StatusText` live-region wiring.
+**需要扩展的模式：**
+- 在 `DiffPage`（或比较 Hook）中持有 `viewMode`（`"canvas" | "tree"`）、`onlyChanges`（默认 `true`）和 `resetViewportToken`。
+- 在 Compare 处理函数中，同步把视图重置为 Canvas、把 Only changes 重置为 On，并在开始比较之前/同时递增视口令牌。
+- 把受控的视图/过滤值、对应的 setter 和令牌传给 `DiffResult`；分别传入两侧错误，使两个错误都能渲染。
+- 保留现有 `Button` 的 loading/disabled 状态和 `StatusText` 实时区域接线。
 
-**Validation:** `handleSubmit` is the sole trigger for Compare/reset. Do not reset view/filter on `succeeded`, `parse-errors`, or `diff-error`; in-run user choices must survive until the next Compare click.
+**验证：** `handleSubmit` 是比较和重置的唯一触发点。不要在 `succeeded`、`parse-errors` 或 `diff-error` 时重置视图/过滤；运行期间用户的选择必须保留到下一次点击 Compare。
 
 ---
 
-### `apps/www/src/features/diff/DiffInputPanel.tsx` (component, request-response)
+### `apps/www/src/features/diff/DiffInputPanel.tsx`（组件，请求-响应）
 
-**Analog:** `apps/www/src/features/diff/DiffInputPanel.tsx` (controlled side panel with per-side error region)
+**类似实现：** `apps/www/src/features/diff/DiffInputPanel.tsx`（带单侧错误区域的受控侧面板）
 
-**Props and file-input pattern** (lines 19-49, 58-74):
+**属性与文件输入模式（第 19-49、58-74 行）：**
 ```tsx
 interface DiffInputPanelProps {
   side: DiffSide;
@@ -498,7 +498,7 @@ interface DiffInputPanelProps {
 />
 ```
 
-**Current textarea/error pattern** (lines 76-92):
+**当前文本域/错误模式（第 76-92 行）：**
 ```tsx
 <JsonTextarea
   id={`${side}-json`}
@@ -519,7 +519,7 @@ interface DiffInputPanelProps {
 ) : null}
 ```
 
-**Required ARIA linkage** (research reference: `01-RESEARCH.md:571-598`):
+**要求的 ARIA 关联（研究参考：`01-RESEARCH.md:571-598`）：**
 ```tsx
 const errorId = `${side}-error`;
 
@@ -538,17 +538,17 @@ const errorId = `${side}-error`;
 ) : null}
 ```
 
-**Pattern to extend:** Accept the per-side error object or `errorKind` in props so parse errors show the recovery prompt while file errors show only their exact actionable message. Keep each side's `role="alert"` and test id independent; never merge Before/After errors into one alert.
+**需要扩展的模式：** 通过 props 接收单侧错误对象或 `errorKind`，让解析错误显示恢复提示，而文件错误只显示其精确、可操作的错误消息。保持两侧各自的 `role="alert"` 和测试 id 相互独立；绝不把 Before/After 错误合并到一个 alert 中。
 
-**Validation:** `accept=".json,application/json"` is UI guidance only; the hook still enforces the `.json` extension and read failure behavior. Preserve `data-testid` hooks used by browser checks.
+**验证：** `accept=".json,application/json"` 只用于 UI 引导；Hook 仍必须强制校验 `.json` 扩展名和读取失败行为。保留浏览器检查使用的 `data-testid` 钩子。
 
 ---
 
-### `apps/www/src/features/diff/DiffResult.tsx` (component, request-response)
+### `apps/www/src/features/diff/DiffResult.tsx`（组件，请求-响应）
 
-**Analog:** `apps/www/src/features/diff/DiffResult.tsx` (result state matrix and view/filter UI)
+**类似实现：** `apps/www/src/features/diff/DiffResult.tsx`（结果状态矩阵与视图/过滤 UI）
 
-**Imports pattern** (lines 1-38):
+**导入模式（第 1-38 行）：**
 ```tsx
 import React from "react";
 import dynamic from "next/dynamic";
@@ -567,7 +567,7 @@ const DiffGraph = dynamic(() => import("./DiffGraphClient"), {
 });
 ```
 
-**Current badge and local state pattern** (lines 49-85):
+**当前徽标与本地状态模式（第 49-85 行）：**
 ```tsx
 const getBadge = (model, status, error, limit) => {
   if (limit) return { label: "Node limit exceeded", tone: "error" };
@@ -586,7 +586,7 @@ const [viewMode, setViewMode] = React.useState<"canvas" | "tree">("canvas");
 const [onlyChanges, setOnlyChanges] = React.useState(true);
 ```
 
-**Current model/stale/error render pattern** (lines 99-115, 154-180):
+**当前模型/旧结果/错误渲染模式（第 99-115、154-180 行）：**
 ```tsx
 {limit ? (
   <DiffLimitExceeded nodeCount={limit.nodeCount} limit={limit.limit} />
@@ -613,14 +613,14 @@ const [onlyChanges, setOnlyChanges] = React.useState(true);
 ) : ...}
 ```
 
-**Required presentation pattern:**
-- Remove component-local `viewMode`/`onlyChanges`; receive controlled values and setters from `DiffPage`.
-- Import/extend pure badge and stale-notice selectors; render `Invalid JSON` for parse/file failures and `Failed` for runtime/timeout failures. Render the exact stale notice only when a model exists and a side has a parse/file error.
-- Keep runtime/global errors visible without the stale notice; keep timeout and node-limit behavior as specified.
-- When there is no model and the current failure is a side parse/file error, render only the `No comparison result` title with no explanatory body.
-- Reset/center the canvas viewport through `CanvasFrame`/`DiffGraph` props: hold a `ViewPort` from `onViewportCreate`, query `.jsoncrack-canvas`, call `viewport.updateContainerSize()` and `viewport.camera?.centerFitElementIntoView(canvas)` when the Compare reset token changes. Do not put a ref on the `next/dynamic` component and do not remount `DiffGraph`.
+**要求的展示模式：**
+- 移除组件内部的 `viewMode`/`onlyChanges`；从 `DiffPage` 接收受控值和 setter。
+- 导入/扩展纯徽标和旧结果提示选择器；解析/文件失败显示 `Invalid JSON`，运行时/超时失败显示 `Failed`。仅在已有模型且某侧存在 parse/file 错误时显示精确旧结果提示。
+- 运行时/全局错误保持可见，但不显示旧结果提示；超时和节点上限行为按规格保留。
+- 没有模型且当前失败是单侧 parse/file 错误时，只渲染 `No comparison result` 标题，不显示说明正文。
+- 通过 `CanvasFrame`/`DiffGraph` props 重置/居中画布视口：持有 `onViewportCreate` 返回的 `ViewPort`，查询 `.jsoncrack-canvas`，并在 Compare 重置令牌变化时调用 `viewport.updateContainerSize()` 和 `viewport.camera?.centerFitElementIntoView(canvas)`。不要在 `next/dynamic` 组件上挂 ref，也不要重新挂载 `DiffGraph`。
 
-**Viewport analog** (`packages/jsoncrack-react/src/JSONCrackComponent.tsx:128-136`, `DiffGraph.tsx:24-26,73-75`):
+**视口类似实现**（`packages/jsoncrack-react/src/JSONCrackComponent.tsx:128-136`、`DiffGraph.tsx:24-26,73-75`）：
 ```tsx
 const centerView = React.useCallback(() => {
   const nextViewPort = viewPort;
@@ -633,15 +633,15 @@ const centerView = React.useCallback(() => {
 <JSONCrack onViewportCreate={onViewportCreate} ... />
 ```
 
-**Validation:** Keep the existing `data-testid` values (`diff-result-badge`, `stale-result-notice`, `diff-error`, `diff-graph`, `diff-view-canvas`, `diff-view-tree`, `only-changes-toggle`, etc.) stable for browser regression.
+**验证：** 为浏览器回归保留现有 `data-testid` 值（`diff-result-badge`、`stale-result-notice`、`diff-error`、`diff-graph`、`diff-view-canvas`、`diff-view-tree`、`only-changes-toggle` 等）不变。
 
 ---
 
-### `apps/www/src/features/diff/styles.ts` (config, transform — conditional)
+### `apps/www/src/features/diff/styles.ts`（配置，转换——条件性）
 
-**Analog:** `apps/www/src/features/diff/styles.ts` (existing diff visual primitives)
+**类似实现：** `apps/www/src/features/diff/styles.ts`（现有 diff 视觉基础组件）
 
-**Existing error/header styles** (lines 196-212, 238-278):
+**现有错误/头部样式（第 196-212、238-278 行）：**
 ```typescript
 export const FieldError = styled.div`
   display: flex;
@@ -678,7 +678,7 @@ export const StatusBadge = styled.span`
 `;
 ```
 
-**Existing stale/layout styles** (lines 288-295, 601-634):
+**现有旧结果/布局样式（第 288-295、601-634 行）：**
 ```typescript
 export const ResultToolbar = styled.div`
   display: flex;
@@ -714,17 +714,17 @@ export const StaleNotice = styled.div`
 `;
 ```
 
-**Conditional change pattern:** Reuse the existing `FieldError`, `StaleNotice`, `ResultToolbar`, `CanvasFrame`, and color tokens; do not introduce new design-system components. If the 360px regression shows the long badge/title colliding, add responsive wrapping to `ResultHeader`/`StatusBadge` (for example `flex-wrap: wrap` and allowing badge text to wrap at the mobile breakpoint) while preserving the current 4px spacing scale and 440px mobile canvas height.
+**条件性修改模式：** 复用现有 `FieldError`、`StaleNotice`、`ResultToolbar`、`CanvasFrame` 和颜色 token；不要引入新的设计系统组件。如果 360px 回归中长徽标/标题发生碰撞，就为 `ResultHeader`/`StatusBadge` 增加响应式换行（例如 `flex-wrap: wrap`，并在移动端断点允许徽标文字换行），同时保留当前 4px 间距体系和 440px 移动端画布高度。
 
-**Validation:** The UI contract requires no color-only error/status semantics; keep text labels and symbols unchanged. Verify 360px overflow with `nested-*` and invalid/valid fixtures.
+**验证：** UI 契约要求错误/状态语义不能只依赖颜色；保持文本标签和符号不变。使用 `nested-*` 和非法/合法夹具验证 360px 下没有横向溢出。
 
 ---
 
-### `apps/www/test/diff-state.test.mjs` (test, event-driven)
+### `apps/www/test/diff-state.test.mjs`（测试，事件驱动）
 
-**Analog:** `packages/jsoncrack-react/test/diff-model.test.mjs:1-17,31-54,374-417`
+**类似实现：** `packages/jsoncrack-react/test/diff-model.test.mjs:1-17,31-54,374-417`
 
-**Imports and fixture helper pattern** (lines 1-17):
+**导入与夹具辅助函数模式（第 1-17 行）：**
 ```js
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -738,7 +738,7 @@ function readFixture(name) {
 }
 ```
 
-**Test style** (lines 31-54):
+**测试风格（第 31-54 行）：**
 ```js
 test("same, whitespace-only, and key-order-only inputs produce zero differences", () => {
   for (const afterName of ["same.json", "whitespace-after.json", "key-order-after.json"]) {
@@ -748,20 +748,20 @@ test("same, whitespace-only, and key-order-only inputs produce zero differences"
 });
 ```
 
-**Failure assertion style** (lines 396-417): assert `ok === false`, error kind/side, and absence of partial output. For state tests, assert the discriminated side error, preserved model, and derived notice/badge values.
+**失败断言风格（第 396-417 行）：** 断言 `ok === false`、错误种类/所属侧，以及没有部分输出。对于状态测试，断言可辨识的单侧错误、保留的模型，以及派生出的提示/徽标值。
 
-**Pattern to follow:**
-- Import `diffComparisonReducer`, `initialDiffComparisonState`, and pure selectors directly from `../src/features/diff/state.ts` (Node 24 type stripping; no JSX).
-- Use `node:test` + `node:assert/strict` only; no third-party test dependency.
-- Cover input edits preserving errors/model, `started` clearing errors while keeping model, dual parse errors, independent file errors, recovery, stale-notice visibility conditions, badge/label conditions, node-limit clearing, and timeout/diff-error non-stale behavior.
+**需遵循的模式：**
+- 直接从 `../src/features/diff/state.ts` 导入 `diffComparisonReducer`、`initialDiffComparisonState` 和纯选择器（Node 24 类型剥离；不使用 JSX）。
+- 只使用 `node:test` + `node:assert/strict`；不引入第三方测试依赖。
+- 覆盖输入编辑时保留错误/模型、`started` 清除错误但保留模型、双侧解析错误、独立文件错误、恢复、旧结果提示可见性条件、徽标/文案条件、节点上限清除，以及超时/diff-error 不显示旧结果提示的行为。
 
 ---
 
-### `apps/www/test/diff-runtime.test.mjs` (test, event-driven)
+### `apps/www/test/diff-runtime.test.mjs`（测试，事件驱动）
 
-**Analog:** `packages/jsoncrack-react/test/diff-model.test.mjs:1-17` + `apps/www/src/features/diff/runtime.ts:13-34,56-157`
+**类似实现：** `packages/jsoncrack-react/test/diff-model.test.mjs:1-17` + `apps/www/src/features/diff/runtime.ts:13-34,56-157`
 
-**Injection seam to use:**
+**需要使用的注入接缝：**
 ```typescript
 export interface DiffRuntimeOptions {
   createWorker?: () => DiffWorkerLike;
@@ -770,119 +770,119 @@ export interface DiffRuntimeOptions {
 }
 ```
 
-**Pattern to follow:**
-- Import `runDiffComparison` from `../src/features/diff/runtime.ts` and use a fake `DiffWorkerLike` plus a test-local fake `DiffTimerApi`; never create a real Worker or wait on real time.
-- Assert stage callbacks/messages are forwarded in order and that each stage re-arms the 10s watchdog.
-- Advance fake time to `9_999` (still pending) and `10_000` (exact timeout variant/message) for Before, After, and Diff stages.
-- Cover multi-side parse outcomes, worker startup failure, `postMessage` failure, `onerror`, cancellation, and ignoring late messages after settlement.
-- Assert the exact timeout strings from `runtime.ts:44-54`: `Before JSON parsing timed out after 10 seconds.`, `After JSON parsing timed out after 10 seconds.`, and `Diff calculation timed out after 10 seconds.`.
+**需遵循的模式：**
+- 从 `../src/features/diff/runtime.ts` 导入 `runDiffComparison`，并使用假 `DiffWorkerLike` 加测试局部的假 `DiffTimerApi`；绝不创建真实 Worker 或等待真实时间。
+- 断言阶段回调和消息按顺序转发，并断言每个阶段都会重新启动 10 秒看门狗。
+- 对 Before、After 和 Diff 阶段，把假时间推进到 `9_999`（仍处于等待状态）和 `10_000`（精确超时变体/文案）。
+- 覆盖多侧解析结果、Worker 启动失败、`postMessage` 失败、`onerror`、取消，以及结算后忽略迟到消息。
+- 断言 `runtime.ts:44-54` 中的精确超时文案：`Before JSON parsing timed out after 10 seconds.`、`After JSON parsing timed out after 10 seconds.` 和 `Diff calculation timed out after 10 seconds.`。
 
 ---
 
-### `apps/www/test/diff-worker.test.mjs` (test, request-response)
+### `apps/www/test/diff-worker.test.mjs`（测试，请求-响应）
 
-**Analog:** `packages/jsoncrack-react/test/diff-model.test.mjs:1-17,374-417` + `apps/www/src/features/diff/diff.worker.ts:11-45`
+**类似实现：** `packages/jsoncrack-react/test/diff-model.test.mjs:1-17,374-417` + `apps/www/src/features/diff/diff.worker.ts:11-45`
 
-**Pattern to follow:**
-- Import the exported pure handler from `../src/features/diff/diff.worker.ts`; the handler must not require a `self` global at import time.
-- Supply a fake `post` collector and assert independent Before/After parse errors, stage order (`after`, then `diff` for valid parses), successful model output, and the `diff-error` fallback.
-- Use strict JSON fixtures and assert both invalid sides produce both errors; one invalid side produces only that side's error; no partial model is posted on failure.
-- Because the worker imports `jsoncrack-react/diff`, run `corepack pnpm --filter jsoncrack-react build` before this test.
-
----
-
-## Shared Patterns
-
-### State/Error Contract
-
-**Source:** `apps/www/src/features/diff/types.ts:6-41`, `state.ts:53-195`, `runtime.ts:24-34`, `diff.worker.ts:18-43`
-
-**Apply to:** Worker, runtime, reducer, hook, and UI.
-
-- Use discriminated unions for worker messages, runtime outcomes, side errors, and runtime/global errors.
-- Keep a single source of truth for stage names (`before`, `after`, `diff`) and error variants across all modules.
-- Preserve previous `model` on parse/file/runtime failures except node-limit, which clears visible results.
-
-### Edit-vs-Compare Timing
-
-**Source:** `apps/www/src/features/diff/state.ts:58-106`, `useDiffComparison.ts:25-62`, `DiffPage.tsx:26-29`
-
-**Apply to:** Input handlers, file selection, reducer, and Compare control.
-
-- Editing text or selecting a valid `.json` file only updates text/name; it never parses, compares, or clears existing errors.
-- Compare start is the only transition that clears old side/runtime errors and the stale notice while retaining the previous model.
-- Compare and both inputs/file pickers are disabled while `isRunning`; view/filter controls remain enabled.
-
-### Pure Presentation Selectors
-
-**Source:** `apps/www/src/features/diff/messages.ts:3-39`, `state.ts:169-195`
-
-**Apply to:** `DiffPage.tsx`, `DiffResult.tsx`, and `diff-state.test.mjs`.
-
-- Keep badge label/tone, stale-notice visibility/text, side error lookup, and global error lookup as pure functions outside JSX so Node 24 can test them directly.
-- Exact copy `Last valid result (current input is invalid)` and `No comparison result` must come from one helper; do not duplicate literals in JSX.
-- Stale notice is true only when `model !== null` and at least one side has a `parse` or `file` error; runtime errors, timeouts, and node-limit failures must not trigger it.
-
-### Accessibility and Copy
-
-**Source:** `apps/www/src/features/diff/DiffInputPanel.tsx:58-92`, `DiffPage.tsx:85-105`, `apps/www/src/features/diff/messages.ts:3-17`
-
-**Apply to:** Both input panels and the result region.
-
-- Each side error gets a stable id (`before-error` / `after-error`), `role="alert"`, and matching `aria-invalid` / `aria-describedby` on its textarea.
-- Keep `aria-live="polite"` on status text and `role="status"` on the stale notice.
-- Keep exact stage labels, file error sentences, badge labels, and parse recovery prompt as specified; render parser messages as plain text, never HTML.
-
-### Local Worker Boundary and Privacy
-
-**Source:** `apps/www/src/features/diff/runtime.ts:41-42,142-149`, `useDiffComparison.ts:8,45-58`
-
-**Apply to:** All comparison execution and file selection.
-
-- Continue parsing/diffing only in the local Worker; use injected seams for tests.
-- Use `File.text()` locally and `.json` extension validation; do not add network calls, analytics, storage, or server delegation.
-- Preserve the 10s stage watchdog and settle-once cancellation behavior.
-
-### Viewport Reset Without Remounting
-
-**Source:** `packages/jsoncrack-react/src/JSONCrackComponent.tsx:128-136,396-400`, `packages/jsoncrack-react/src/components/DiffGraph.tsx:24-26,73-75`
-
-**Apply to:** `DiffPage.tsx`, `DiffResult.tsx`, and the canvas branch.
-
-- Pass `onViewportCreate` through `DiffGraph` and retain the returned `ViewPort`; reset via `updateContainerSize()` + `camera.centerFitElementIntoView(.jsoncrack-canvas)`.
-- Never rely on a ref to the `next/dynamic` component and never remount `DiffGraph` on Compare start; in-run user pan/zoom and view/filter changes must survive new results.
-- If browser regression reveals `centerOnLayout` re-fitting after a large layout change (research open question 1), add a narrow one-shot suppression rather than remounting.
-
-### Node 24 Test Seam
-
-**Source:** `packages/jsoncrack-react/test/diff-model.test.mjs:1-17,374-417`, `apps/www/src/features/diff/runtime.ts:13-34`
-
-**Apply to:** All three new `apps/www/test/*.test.mjs` files.
-
-- Use built-in `node:test` + `node:assert/strict`, ESM `.mjs`, direct `.ts` imports for Node 24 type stripping, and `jsoncrack-react` build output for worker imports.
-- Prefer fake workers/clocks and returned discriminated unions; do not add a test framework.
-- Keep tests under `apps/www/test/`, outside the Next source include and `apps/www` lint target (`apps/www/tsconfig.json:26-29`, `apps/www/package.json:11-12`).
+**需遵循的模式：**
+- 从 `../src/features/diff/diff.worker.ts` 导入导出的纯处理器；导入时该处理器不得依赖 `self` 全局对象。
+- 提供假的 `post` 收集器，并断言 Before/After 各自独立的解析错误、阶段顺序（解析都合法时为 `after` 然后 `diff`）、成功的模型输出，以及 `diff-error` 回退。
+- 使用严格 JSON 夹具，断言两侧都非法时产生两个错误、只有一侧非法时只产生该侧错误、失败时不发送部分模型。
+- 由于 Worker 导入 `jsoncrack-react/diff`，运行该测试前先执行 `corepack pnpm --filter jsoncrack-react build`。
 
 ---
 
-## Reuse / No-Change Boundaries
+## 共享模式（Shared Patterns）
 
-| Path | Decision | Reason |
+### 状态/错误契约
+
+**来源：** `apps/www/src/features/diff/types.ts:6-41`、`state.ts:53-195`、`runtime.ts:24-34`、`diff.worker.ts:18-43`
+
+**适用于：** Worker、运行时、Reducer、Hook 和 UI。
+
+- Worker 消息、运行时结果、单侧错误和运行时/全局错误都使用可辨识联合。
+- 所有模块共享同一份阶段名称（`before`、`after`、`diff`）和错误变体的事实来源。
+- 解析/文件/运行时失败时保留之前的 `model`，但节点上限例外，它清除可见结果。
+
+### 编辑与 Compare 的时机边界
+
+**来源：** `apps/www/src/features/diff/state.ts:58-106`、`useDiffComparison.ts:25-62`、`DiffPage.tsx:26-29`
+
+**适用于：** 输入处理函数、文件选择、Reducer 和 Compare 控件。
+
+- 编辑文本或选择合法的 `.json` 文件只更新文本/文件名；绝不解析、比较或清除已有错误。
+- 只有 Compare 开始这一状态转换会清除旧单侧/运行时错误和旧结果提示，同时保留之前的模型。
+- `isRunning` 期间，Compare、两个输入框和文件选择器均禁用；视图/过滤控件保持可用。
+
+### 纯展示选择器
+
+**来源：** `apps/www/src/features/diff/messages.ts:3-39`、`state.ts:169-195`
+
+**适用于：** `DiffPage.tsx`、`DiffResult.tsx` 和 `diff-state.test.mjs`。
+
+- 徽标文案/色调、旧结果提示可见性/文案、单侧错误查找和全局错误查找都保持为 JSX 之外的纯函数，以便 Node 24 直接测试。
+- 精确文案 `Last valid result (current input is invalid)` 和 `No comparison result` 必须来自单一辅助函数；不要在 JSX 中重复字面量。
+- 仅当 `model !== null` 且至少一侧存在 `parse` 或 `file` 错误时才显示旧结果提示；运行时错误、超时和节点上限失败绝不触发该提示。
+
+### 无障碍与文案
+
+**来源：** `apps/www/src/features/diff/DiffInputPanel.tsx:58-92`、`DiffPage.tsx:85-105`、`apps/www/src/features/diff/messages.ts:3-17`
+
+**适用于：** 两个输入面板和结果区域。
+
+- 每侧错误使用稳定 id（`before-error` / `after-error`）、`role="alert"`，并在对应文本域上设置匹配的 `aria-invalid` / `aria-describedby`。
+- 状态文本保持 `aria-live="polite"`，旧结果提示保持 `role="status"`。
+- 按规格保留精确的阶段标签、文件错误句子、徽标文案和解析恢复提示；解析器消息按纯文本渲染，绝不作为 HTML 渲染。
+
+### 本地 Worker 边界与隐私
+
+**来源：** `apps/www/src/features/diff/runtime.ts:41-42,142-149`、`useDiffComparison.ts:8,45-58`
+
+**适用于：** 所有比较执行和文件选择。
+
+- 继续只在本地 Worker 中解析和比较差异；测试使用注入接缝。
+- 在本地使用 `File.text()` 并校验 `.json` 扩展名；不添加网络请求、分析上报、存储或服务端委托。
+- 保留 10 秒阶段看门狗和只结算一次的取消行为。
+
+### 不重新挂载的视口重置
+
+**来源：** `packages/jsoncrack-react/src/JSONCrackComponent.tsx:128-136,396-400`、`packages/jsoncrack-react/src/components/DiffGraph.tsx:24-26,73-75`
+
+**适用于：** `DiffPage.tsx`、`DiffResult.tsx` 和画布分支。
+
+- 通过 `DiffGraph` 透传 `onViewportCreate` 并保留返回的 `ViewPort`；通过 `updateContainerSize()` + `camera.centerFitElementIntoView(.jsoncrack-canvas)` 重置。
+- 绝不依赖 `next/dynamic` 组件的 ref，也绝不在 Compare 开始时重新挂载 `DiffGraph`；运行期间用户的平移/缩放以及视图/过滤变更必须在新结果到达后继续保留。
+- 如果浏览器回归发现 `centerOnLayout` 在布局大幅变化后再次自动适配（研究开放问题 1），就增加一个范围很窄的一次性抑制，而不是重新挂载。
+
+### Node 24 测试接缝
+
+**来源：** `packages/jsoncrack-react/test/diff-model.test.mjs:1-17,374-417`、`apps/www/src/features/diff/runtime.ts:13-34`
+
+**适用于：** 三个新增的 `apps/www/test/*.test.mjs` 文件。
+
+- 使用内置 `node:test` + `node:assert/strict`、ESM `.mjs`、直接导入 `.ts` 以利用 Node 24 类型剥离，并通过 `jsoncrack-react` 构建产物进行 Worker 导入。
+- 优先使用假 Worker/假时钟和返回的可辨识联合；不添加测试框架。
+- 把测试放在 `apps/www/test/` 下，位于 Next 源码包含范围和 `apps/www` lint 目标之外（`apps/www/tsconfig.json:26-29`、`apps/www/package.json:11-12`）。
+
+---
+
+## 复用 / 不修改边界
+
+| 路径 | 决定 | 原因 |
 |---|---|---|
-| `packages/jsoncrack-react/src/diff/*` | Do not modify | Shared parsing/compare/graph mapping already passes existing model tests and `check-diff.ts`. |
-| `apps/www/src/features/diff/DiffGraphClient.tsx` | Do not modify | Existing dynamic wrapper (`lines 1-3`) is already sufficient; pass `onViewportCreate` from `DiffResult` instead of relying on a dynamic ref. |
-| `packages/jsoncrack-react/src/components/DiffGraph.tsx` | Do not modify | Already exposes and forwards `onViewportCreate` (`lines 24-26, 73-75`). |
-| `packages/jsoncrack-react/src/JSONCrackComponent.tsx` | Do not modify for baseline | Already implements `centerView` and viewport creation (`lines 128-136, 396-400`); only consider a narrow auto-fit adjustment if browser regression proves open question 1. |
-| `apps/www/src/features/diff/DiffSummary.tsx`, `DiffLegend.tsx`, `DiffTreeView.tsx`, `DiffLimitExceeded.tsx`, `palette.ts` | Reuse unchanged | Existing rendering/legend/tree/limit/palette primitives already match the UI contract. |
-| `/editor` route and `useFile`/`useJson` chain | Regression only | Phase scope explicitly keeps the single-JSON editor flow and zero-storage behavior unchanged. |
+| `packages/jsoncrack-react/src/diff/*` | 不修改 | 共享解析/比较/图映射已经通过现有模型测试和 `check-diff.ts`。 |
+| `apps/www/src/features/diff/DiffGraphClient.tsx` | 不修改 | 现有动态包装（第 1-3 行）已经足够；从 `DiffResult` 传入 `onViewportCreate`，不要依赖动态组件的 ref。 |
+| `packages/jsoncrack-react/src/components/DiffGraph.tsx` | 不修改 | 已经暴露并转发 `onViewportCreate`（第 24-26、73-75 行）。 |
+| `packages/jsoncrack-react/src/JSONCrackComponent.tsx` | 基线不修改 | 已经实现 `centerView` 和视口创建（第 128-136、396-400 行）；只有浏览器回归证实开放问题 1 时，才考虑增加范围很窄的自动适配调整。 |
+| `apps/www/src/features/diff/DiffSummary.tsx`、`DiffLegend.tsx`、`DiffTreeView.tsx`、`DiffLimitExceeded.tsx`、`palette.ts` | 原样复用 | 现有渲染/图例/树/节点上限/调色板基础能力已经符合 UI 契约。 |
+| `/editor` 路由和 `useFile`/`useJson` 链路 | 仅回归 | 阶段范围明确要求保持单 JSON 编辑器流程和零存储行为不变。 |
 
-## No Analog Found
+## 未找到类似实现
 
-None. The new `apps/www/test/` directory has no app-level test precedent, but its test syntax has a direct role-match analog in `packages/jsoncrack-react/test/diff-model.test.mjs`; no third-party test framework is needed.
+无。新的 `apps/www/test/` 目录没有应用层测试先例，但其测试语法在 `packages/jsoncrack-react/test/diff-model.test.mjs` 中有直接的角色匹配类似实现；不需要第三方测试框架。
 
-## Metadata
+## 元数据（Metadata）
 
-**Analog search scope:** `apps/www/src/features/diff/`, `apps/www/src/features/editor/views/GraphView/`, `packages/jsoncrack-react/src/diff/`, `packages/jsoncrack-react/src/components/`, `packages/jsoncrack-react/test/`, `packages/jsoncrack-react/scripts/`
-**Files scanned:** 23 source/test files
-**Tracked-source gate:** All named analog paths were verified with `git ls-files`; no gitignored mirror paths are referenced.
-**Pattern extraction date:** 2026-12-27
+**类似实现搜索范围：** `apps/www/src/features/diff/`、`apps/www/src/features/editor/views/GraphView/`、`packages/jsoncrack-react/src/diff/`、`packages/jsoncrack-react/src/components/`、`packages/jsoncrack-react/test/`、`packages/jsoncrack-react/scripts/`
+**扫描文件数：** 23 个源代码/测试文件
+**受跟踪源码门禁：** 所有命名的类似实现路径都已通过 `git ls-files` 验证；没有引用被 gitignore 忽略的镜像路径。
+**模式提取日期：** 2026-12-27
