@@ -1,0 +1,26 @@
+{
+  "source_path": "/home/zhengguoxian/prompt_to_harness_shenlan/jsoncrack.com/docs/specs/ACCEPTANCE.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "JSON Crack 网页版 JSON Diff 验收标准",
+  "summary": "Acceptance criteria for JSON Crack web JSON Diff, mapping Approved REQ rules to AC cases, fixtures, node limits, and error behavior.",
+  "scope": [
+    "JSON Diff",
+    "acceptance criteria",
+    "requirements coverage",
+    "JSON comparison",
+    "node limit",
+    "diff canvas",
+    "tree view",
+    "error handling"
+  ],
+  "cross_refs": [
+    "docs/specs/SPEC.md",
+    "docs/specs/fixtures/INDEX.md",
+    "docs/specs/fixtures/"
+  ],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

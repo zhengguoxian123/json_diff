@@ -1,0 +1,8 @@
+docs:
+  - path: docs/specs/SPEC.md
+    type: SPEC
+    precedence: 0
+  - path: docs/specs/ACCEPTANCE.md
+    type: SPEC
+  - path: docs/specs/PLAN.md
+    type: DOC
