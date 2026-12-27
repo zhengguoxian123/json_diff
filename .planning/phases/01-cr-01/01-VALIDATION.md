@@ -3,9 +3,9 @@ phase: "1"
 slug: "cr-01"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
 # audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: false) (#2117)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-27"
 revised: "2026-12-27"
 ---
@@ -70,12 +70,12 @@ New test assets (write before implementation):
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 01-01-T1 | 01 | 1 | REQ-CR01, REQ-002, REQ-015, REQ-016, REQ-017, REQ-030, REQ-033 | T-01-01 / T-01-03 / T-01-04 | 先写状态、运行时和 Worker 测试（预期红灯）；覆盖双侧解析错误、10s 看门狗、取消、只结算一次、旧结果提示与空状态选择器 | unit (test-first) | `node --test --test-isolation=none apps/www/test/diff-state.test.mjs apps/www/test/diff-runtime.test.mjs apps/www/test/diff-worker.test.mjs` | ❌ W0（由本任务创建） | ⬜ pending |
-| 01-01-T2 | 01 | 1 | REQ-CR01, REQ-015, REQ-016, REQ-017, REQ-030, REQ-033 | T-01-01 / T-01-03 / T-01-04 | 实现核心契约使测试转绿；节点上限清空可见结果；精确超时与关闭旧结果提示条件 | unit | `node --test --test-isolation=none apps/www/test/diff-state.test.mjs apps/www/test/diff-runtime.test.mjs apps/www/test/diff-worker.test.mjs` | ✅ 由 T1 创建 | ⬜ pending |
-| 01-01-T3 | 01 | 1 | REQ-CR01, REQ-009, REQ-010, REQ-011, REQ-023, REQ-028, REQ-029, REQ-032 | T-01-02 / T-01-05 / T-01-06 | UI 接入双侧 ARIA、精确旧结果提示、Compare 重置、受控视图/过滤、D-16 `centerOnLayout` 抑制；无存储/网络 | unit + static + lint | `node --test --test-isolation=none apps/www/test/diff-state.test.mjs apps/www/test/diff-runtime.test.mjs apps/www/test/diff-worker.test.mjs && corepack pnpm --filter www lint` | ✅ 由 T1/T2 创建 | ⬜ pending |
-| 01-02-T1 | 02 | 2 | REQ-018, REQ-019, REQ-020, REQ-029, REQ-032 | T-01-05 / T-01-06 | 先写静态契约测试：无网络/存储 API、共享模块无 React/DOM 依赖、关键 ARIA/旧结果/重置接线、360px 换行规则（样式断言预期红灯） | static (test-first) | `node --test --test-isolation=none apps/www/test/diff-contract.test.mjs` | ❌ W0（由本任务创建） | ⬜ pending |
-| 01-02-T2 | 02 | 2 | 全部 Approved REQ（28 条）与 S-01/S-02 | T-01-06 / T-01-07 | 360px 换行、无存储/网络、D-16 视口行为、节点上限、`/editor` 回归；逐条 AC 浏览器验收 | unit + static + build + browser | Full Node suite + `check-diff.ts` + Turbo lint + Turbo build + human-check | ✅ T1 创建 `diff-contract` | ⬜ pending |
-| 01-regression-existing | n/a | n/a | 基线 REQ-001, REQ-003~REQ-014, REQ-018~REQ-023, REQ-028, REQ-031, REQ-032 | T-01-05 / T-01-06 | 原有模型/图/视觉状态/节点上限/React-free 导出保持通过；`/editor` 单 JSON 行为不变 | unit + static + browser | `node --test --test-isolation=none packages/jsoncrack-react/test/diff-model.test.mjs`; `node packages/jsoncrack-react/scripts/check-diff.ts`; browser checklist | ✅ existing | ⬜ pending |
+| 01-01-T1 | 01 | 1 | REQ-CR01, REQ-002, REQ-015, REQ-016, REQ-017, REQ-030, REQ-033 | T-01-01 / T-01-03 / T-01-04 | 先写状态、运行时和 Worker 测试（预期红灯）；覆盖双侧解析错误、10s 看门狗、取消、只结算一次、旧结果提示与空状态选择器 | unit (test-first) | `node --test --test-isolation=none apps/www/test/diff-state.test.mjs apps/www/test/diff-runtime.test.mjs apps/www/test/diff-worker.test.mjs` | ✅ 已创建 | ✅ green |
+| 01-01-T2 | 01 | 1 | REQ-CR01, REQ-015, REQ-016, REQ-017, REQ-030, REQ-033 | T-01-01 / T-01-03 / T-01-04 | 实现核心契约使测试转绿；节点上限清空可见结果；精确超时与关闭旧结果提示条件 | unit | `node --test --test-isolation=none apps/www/test/diff-state.test.mjs apps/www/test/diff-runtime.test.mjs apps/www/test/diff-worker.test.mjs` | ✅ 由 T1 创建 | ✅ green |
+| 01-01-T3 | 01 | 1 | REQ-CR01, REQ-009, REQ-010, REQ-011, REQ-023, REQ-028, REQ-029, REQ-032 | T-01-02 / T-01-05 / T-01-06 | UI 接入双侧 ARIA、精确旧结果提示、Compare 重置、受控视图/过滤、D-16 `centerOnLayout` 抑制；无存储/网络 | unit + static + lint | `node --test --test-isolation=none apps/www/test/diff-state.test.mjs apps/www/test/diff-runtime.test.mjs apps/www/test/diff-worker.test.mjs && corepack pnpm --filter www lint` | ✅ 由 T1/T2 创建 | ✅ green |
+| 01-02-T1 | 02 | 2 | REQ-018, REQ-019, REQ-020, REQ-029, REQ-032 | T-01-05 / T-01-06 | 先写静态契约测试：无网络/存储 API、共享模块无 React/DOM 依赖、关键 ARIA/旧结果/重置接线、360px 换行规则（样式断言预期红灯） | static (test-first) | `node --test --test-isolation=none apps/www/test/diff-contract.test.mjs` | ✅ 已创建 | ✅ green |
+| 01-02-T2 | 02 | 2 | 全部 Approved REQ（28 条）与 S-01/S-02 | T-01-06 / T-01-07 | 360px 换行、无存储/网络、D-16 视口行为、节点上限、`/editor` 回归；逐条 AC 浏览器验收 | unit + static + build + browser | Full Node suite + `check-diff.ts` + Turbo lint + Turbo build + human-check | ✅ T1 创建 `diff-contract` | ✅ green |
+| 01-regression-existing | n/a | n/a | 基线 REQ-001, REQ-003~REQ-014, REQ-018~REQ-023, REQ-028, REQ-031, REQ-032 | T-01-05 / T-01-06 | 原有模型/图/视觉状态/节点上限/React-free 导出保持通过；`/editor` 单 JSON 行为不变 | unit + static + browser | `node --test --test-isolation=none packages/jsoncrack-react/test/diff-model.test.mjs`; `node packages/jsoncrack-react/scripts/check-diff.ts`; browser checklist | ✅ existing | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -114,13 +114,13 @@ New test assets (write before implementation):
 
 ## Wave 0 Requirements
 
-- [ ] `apps/www/test/diff-state.test.mjs` — **先于实现**创建；覆盖 reducer/selectors 的输入编辑、旧结果保留、双侧错误、恢复、徽标、空状态、节点上限和超时状态。
-- [ ] `apps/www/test/diff-runtime.test.mjs` — **先于实现**创建；覆盖假 Worker/假计时器、阶段转发、9,999ms/10,000ms 边界、多侧 `parse-errors`、启动/传输失败、取消、只结算一次和迟到消息。
-- [ ] `apps/www/test/diff-worker.test.mjs` — **先于实现**创建；覆盖双侧/单侧解析错误、阶段顺序、成功比较、diff-error 回退和失败时不发送部分结果。
-- [ ] `apps/www/test/diff-contract.test.mjs` — **先于样式修改**创建；覆盖隐私/存储静态约束、共享模块源码边界、ARIA/旧结果/Compare 重置接线和 360px 换行规则。
-- [ ] `apps/www/test/` placement confirmed not to break `apps/www` lint/build (A1 in RESEARCH.md)；在 `01-01-T1` 和 `01-02-T2` 的 lint/build 阶段确认。
-- [ ] No framework install needed — Node 24 `node:test` is already available; do not add third-party test dependencies.
-- [ ] Browser regression checklist ready for `AC-001`~`AC-024`、`AC-CR01-1`~`AC-CR01-4`、`S-01`、`S-02` 现状、D-16 运行期平移/缩放和 `/editor`。
+- [x] `apps/www/test/diff-state.test.mjs` — **先于实现**创建；覆盖 reducer/selectors 的输入编辑、旧结果保留、双侧错误、恢复、徽标、空状态、节点上限和超时状态。
+- [x] `apps/www/test/diff-runtime.test.mjs` — **先于实现**创建；覆盖假 Worker/假计时器、阶段转发、9,999ms/10,000ms 边界、多侧 `parse-errors`、启动/传输失败、取消、只结算一次和迟到消息。
+- [x] `apps/www/test/diff-worker.test.mjs` — **先于实现**创建；覆盖双侧/单侧解析错误、阶段顺序、成功比较、diff-error 回退和失败时不发送部分结果。
+- [x] `apps/www/test/diff-contract.test.mjs` — **先于样式修改**创建；覆盖隐私/存储静态约束、共享模块源码边界、ARIA/旧结果/Compare 重置接线和 360px 换行规则。
+- [x] `apps/www/test/` placement confirmed not to break `apps/www` lint/build (A1 in RESEARCH.md)；在 `01-01-T1` 和 `01-02-T2` 的 lint/build 阶段确认。
+- [x] No framework install needed — Node 24 `node:test` is already available; do not add third-party test dependencies.
+- [x] Browser regression checklist ready for `AC-001`~`AC-024`、`AC-CR01-1`~`AC-CR01-4`、`S-01`、`S-02` 现状、D-16 运行期平移/缩放和 `/editor`。
 
 *If none: "Existing infrastructure covers all phase requirements."*
 
@@ -158,11 +158,19 @@ New test assets (write before implementation):
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 120s for automated checks
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 120s for automated checks
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** verified 2026-12-27
+
+## Validation Audit 2026-12-27
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |

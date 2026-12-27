@@ -13,12 +13,13 @@ JSON Crack JSON Diff 是 JSON Crack Web 应用（`apps/www`）中的浏览器本
 ### Validated
 
 - ✓ 仓库中已实现的现有 JSON Diff 基线：输入与比较规则、合并差异图、树形视图、仅看变化过滤、节点上限、10 秒超时、本地计算、隐私保护以及共享 TypeScript 模块（REQ-001~REQ-020、REQ-023、REQ-028~REQ-033）——在 Phase 1 中进行回归验证。
+- ✓ **REQ-CR01**：编辑输入只更新文本；点击“Compare”后才触发解析、校验与比较；已有有效结果后输入非法时保留上次有效的差异图与摘要并显示 `Last valid result (current input is invalid)`；每个输入侧独立报告解析错误；两侧恢复合法并重新比较后移除旧结果提示与错误并更新结果；首次比较出错显示空状态且不显示旧结果提示；超时或节点上限沿用现有失败行为且不显示旧结果提示——Phase 1。
+- ✓ **CR-01 自动化测试**：使用 Node 24 `node:test`/`node:assert` 覆盖保留旧结果、双侧错误以及提示显示/隐藏条件——Phase 1。
+- ✓ **回归验证**：现有 `diff-model.test.mjs`、`check-diff.ts`、`pnpm turbo run lint` 与 `pnpm turbo run build` 无回归；浏览器验证通过 AC-CR01-1~AC-CR01-4、AC-010 与 S-01 回归——Phase 1。
 
 ### Active
 
-- [ ] **REQ-CR01**: 编辑输入只更新文本；点击“Compare”后才触发解析、校验与比较；已有有效结果后输入非法时，保留上次有效的差异图与摘要，并显示 `Last valid result (current input is invalid)`；每个输入侧分别报告自身的解析错误（两侧同时非法时同时显示两侧错误）；两侧恢复为合法 JSON 并重新比较后，移除旧结果提示与两侧错误并更新结果；首次比较即出错时显示空状态且不显示旧结果提示；超时或节点上限沿用现有失败行为与提示，且不显示旧结果提示。
-- [ ] **CR-01 自动化测试**: 使用 Node 24 的 `node:test`/`node:assert` 覆盖保留旧结果、双侧错误以及提示显示/隐藏条件。
-- [ ] **回归验证**: 现有 `diff-model.test.mjs`、`check-diff.ts`、`pnpm turbo run lint` 与 `pnpm turbo run build` 不发生回归；浏览器验证通过 AC-CR01-1~AC-CR01-4，以及 AC-010 与 S-01 回归。
+（无 — Phase 1 已交付全部本期需求。）
 
 ### Out of Scope
 
@@ -35,7 +36,7 @@ JSON Crack JSON Diff 是 JSON Crack Web 应用（`apps/www`）中的浏览器本
 - **面向开发者的成功指标：** CR-01 的 `node:test` 自动化测试通过；现有 `diff-model.test.mjs`、`check-diff.ts`、`pnpm turbo run lint` 与 `pnpm turbo run build` 不发生回归；浏览器验证通过 AC-CR01-1~AC-CR01-4，以及 AC-010/S-01 回归。
 - **目标运行时：** JSON Crack Web 应用（`apps/www`，Next.js 静态导出，浏览器本地计算）。自动化测试使用 Node.js 24+ 内置的 `node:test`/`node:assert`，不依赖第三方包。本轮不包含 VS Code 扩展。
 - **现有基线：** JSON Diff 功能已经实现（见 `.planning/codebase/` 与 `docs/specs/PLAN.md` §8.2）。纯差异模型和图形映射位于 `packages/jsoncrack-react/src/diff/`，`/diff` 页面位于 `apps/www`；现有 `/editor` 链路明确保持不变。
-- **已知 CR-01 实现差距（PLAN §8.2）：** Worker 遇到 Before 解析错误时会提前返回（仅报告 Before）；状态模型只保存单个 `DiffError`；旧结果提示为通用提示，只要同时存在旧模型和任意错误就会显示；`text-changed` 会回到成功状态并隐藏提示。
+- **CR-01 实现差距（PLAN §8.2）：** 已在 Phase 1 修复——Worker 分别解析双侧并一次返回双侧 parse-errors；状态模型按侧保存错误并保留独立 runtimeError；旧结果提示精确显示且仅在 Compare 失败后保留；输入编辑不再隐藏提示。
 - **验证入口：** 使用 Node 24 `node --test` 运行 CR-01 测试及现有 `packages/jsoncrack-react/test/diff-model.test.mjs`；运行 `packages/jsoncrack-react/scripts/check-diff.ts`；运行 `pnpm turbo run lint`；运行 `pnpm turbo run build`；按 `docs/specs/ACCEPTANCE.md` 在 `/diff` 执行浏览器检查。
 - **来源文档：** `docs/specs/SPEC.md`、`docs/specs/ACCEPTANCE.md`、`docs/specs/PLAN.md`（只读）。未导入 ADR（0 份）；不存在 ADR 锁定决策。
 
@@ -53,11 +54,10 @@ JSON Crack JSON Diff 是 JSON Crack Web 应用（`apps/www`）中的浏览器本
 
 | 决策 | 理由 | 结果 |
 |----------|-----------|---------|
-| 构建独立的纯差异模型，并映射到现有 `GraphData`（方案 B） | 使比较规则与 UI 解耦且可复用（REQ-020），并支持基于夹具的验证。 | — 待定 |
-| 复用现有 `NotSupported` 超限 UI 与外部升级链接，并按合并差异图节点数统计 | 以最小改动满足 REQ-015，并保持单份 JSON 画布行为。 | — 待定 |
-| 使用 Node 24 `node:test`/`node:assert` 编写自动化测试 | 仓库没有测试框架；内置测试运行器无需引入第三方依赖。 | — 待定 |
-| 本轮仅交付一个阶段（CR-01 修复 + 测试 + 回归） | JSON Diff 基线已经实现；避免重新规划从零构建并保持范围精准。 | — 待定 |
-| 差异状态仅保存在内存中（不使用浏览器存储） | REQ-032 要求如此，并可减少 JSON 泄露面（REQ-019）。 | — 待定 |
+| 按输入侧分别建模解析/文件错误并保留独立 runtimeError | 使双侧错误可以并存，且失败、超时和节点超限不会误触发旧结果提示。 | — 已由 Phase 1 实施 |
+| Worker 解析 After 前无条件发送 `stage: after`，任一侧失败时一次返回双侧 parse-errors 且不运行比较 | 确保看门狗可重武装、双侧错误一次送达，并避免任一侧非法时产生部分结果。 | — 已由 Phase 1 实施 |
+| `viewMode`/`onlyChanges` 由 `DiffPage` 持有，Compare 开始时同步重置为 Canvas 与 On，并通过 `resetViewportToken` 控制一次性视口居中 | 满足 D-02/D-03/D-04/D-15/D-16：运行期间用户可调整视图、过滤与视口，最新选择沿用到新结果。 | — 已由 Phase 1 实施 |
+| 差异状态仅保存在内存中（不使用浏览器存储） | REQ-032 要求如此，并可减少 JSON 泄露面（REQ-019）。 | — 已由 Phase 1 验证 |
 
 ---
-*最后更新：2026-12-26，完成 new-project ingest 后*
+*最后更新：2026-12-27，完成 Phase 1 后*
