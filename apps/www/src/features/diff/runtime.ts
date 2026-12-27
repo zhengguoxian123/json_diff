@@ -19,11 +19,12 @@ export interface DiffRuntimeOptions {
   createWorker?: () => DiffWorkerLike;
   timers?: DiffTimerApi;
   timeoutMs?: number;
+  onStage?: (stage: "after" | "diff") => void;
 }
 
 export type DiffRuntimeOutcome =
   | { kind: "result"; model: DiffModel }
-  | { kind: "parse-error"; side: DiffSide; message: string }
+  | { kind: "parse-errors"; errors: Partial<Record<DiffSide, string>> }
   | { kind: "timeout"; stage: DiffStage; message: string }
   | { kind: "diff-error"; message: string }
   | { kind: "cancelled" };
@@ -114,6 +115,7 @@ export function runDiffComparison(
 
       if (response.type === "stage") {
         armTimeout(response.stage);
+        options.onStage?.(response.stage);
         return;
       }
 
@@ -122,8 +124,8 @@ export function runDiffComparison(
         return;
       }
 
-      if (response.type === "parse-error") {
-        finish({ kind: "parse-error", side: response.side, message: response.message });
+      if (response.type === "parse-errors") {
+        finish({ kind: "parse-errors", errors: response.errors });
         return;
       }
 

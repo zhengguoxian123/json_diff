@@ -12,14 +12,17 @@ export interface DiffWorkerRequest {
 export type DiffWorkerResponse =
   | { type: "stage"; stage: "after" | "diff" }
   | { type: "result"; model: DiffModel }
-  | { type: "parse-error"; side: DiffSide; message: string }
+  | { type: "parse-errors"; errors: Partial<Record<DiffSide, string>> }
   | { type: "diff-error"; message: string };
 
-export type DiffError =
-  | { kind: "file"; side: DiffSide; message: string }
-  | { kind: "parse"; side: DiffSide; message: string }
-  | { kind: "timeout"; stage: DiffStage; message: string }
-  | { kind: "diff"; message: string };
+export type DiffSideError =
+  | { kind: "file"; message: string }
+  | { kind: "parse"; message: string }
+  | { kind: "parse-timeout"; message: string };
+
+export type DiffRuntimeError =
+  | { kind: "diff"; message: string }
+  | { kind: "diff-timeout"; message: string };
 
 export interface DiffNodeLimit {
   nodeCount: number;
@@ -36,6 +39,7 @@ export interface DiffComparisonState {
   status: DiffComparisonStatus;
   stage: DiffStage | null;
   model: DiffModel | null;
-  error: DiffError | null;
+  sideErrors: Record<DiffSide, DiffSideError | null>;
+  runtimeError: DiffRuntimeError | null;
   limit: DiffNodeLimit | null;
 }

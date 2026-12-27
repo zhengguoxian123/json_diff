@@ -1,5 +1,8 @@
 import type { DiffModel } from "jsoncrack-react";
-import type { DiffComparisonState, DiffError, DiffSide } from "./types";
+import type { DiffComparisonState, DiffSide, DiffSideError } from "./types";
+
+export const STALE_RESULT_NOTICE = "Last valid result (current input is invalid)";
+export const NO_RESULT_TITLE = "No comparison result";
 
 export const initialDiffComparisonState: DiffComparisonState = {
   beforeText: "",
@@ -9,7 +12,8 @@ export const initialDiffComparisonState: DiffComparisonState = {
   status: "idle",
   stage: null,
   model: null,
-  error: null,
+  sideErrors: { before: null, after: null },
+  runtimeError: null,
   limit: null,
 };
 
@@ -19,36 +23,12 @@ export type DiffComparisonAction =
   | { type: "file-error"; side: DiffSide; message: string }
   | { type: "started" }
   | { type: "stage-changed"; stage: "after" | "diff" }
-  | { type: "parse-error"; side: DiffSide; message: string }
+  | { type: "parse-errors"; errors: Partial<Record<DiffSide, string>> }
   | { type: "parse-timeout"; side: DiffSide; message: string }
   | { type: "diff-error"; message: string }
   | { type: "diff-timeout"; message: string }
   | { type: "succeeded"; model: DiffModel }
   | { type: "limit-exceeded"; nodeCount: number; limit: number };
-
-function clearSideError(error: DiffError | null, side: DiffSide): DiffError | null {
-  if (!error) return null;
-
-  if ((error.kind === "file" || error.kind === "parse") && error.side === side) {
-    return null;
-  }
-
-  if (error.kind === "timeout" && error.stage === side) {
-    return null;
-  }
-
-  return error;
-}
-
-function getStatusAfterInputChange(
-  state: DiffComparisonState,
-  nextError: DiffError | null
-): DiffComparisonState["status"] {
-  if (state.status !== "error") return state.status;
-  if (state.limit || nextError) return "error";
-
-  return state.model ? "success" : "idle";
-}
 
 export function diffComparisonReducer(
   state: DiffComparisonState,
@@ -56,15 +36,11 @@ export function diffComparisonReducer(
 ): DiffComparisonState {
   switch (action.type) {
     case "text-changed": {
-      const nextError = clearSideError(state.error, action.side);
-
       if (action.side === "before") {
         return {
           ...state,
           beforeText: action.text,
           beforeFileName: null,
-          error: nextError,
-          status: getStatusAfterInputChange(state, nextError),
         };
       }
 
@@ -72,20 +48,14 @@ export function diffComparisonReducer(
         ...state,
         afterText: action.text,
         afterFileName: null,
-        error: nextError,
-        status: getStatusAfterInputChange(state, nextError),
       };
     }
     case "file-loaded": {
-      const nextError = clearSideError(state.error, action.side);
-
       if (action.side === "before") {
         return {
           ...state,
           beforeText: action.text,
           beforeFileName: action.name,
-          error: nextError,
-          status: getStatusAfterInputChange(state, nextError),
         };
       }
 
@@ -93,8 +63,6 @@ export function diffComparisonReducer(
         ...state,
         afterText: action.text,
         afterFileName: action.name,
-        error: nextError,
-        status: getStatusAfterInputChange(state, nextError),
       };
     }
     case "file-error":
@@ -102,14 +70,22 @@ export function diffComparisonReducer(
         ...state,
         stage: null,
         status: "error",
-        error: { kind: "file", side: action.side, message: action.message },
+        sideErrors: {
+          ...state.sideErrors,
+          [action.side]: { kind: "file", message: action.message },
+        },
+        beforeText: action.side === "before" ? "" : state.beforeText,
+        beforeFileName: action.side === "before" ? null : state.beforeFileName,
+        afterText: action.side === "after" ? "" : state.afterText,
+        afterFileName: action.side === "after" ? null : state.afterFileName,
       };
     case "started":
       return {
         ...state,
         status: "running",
         stage: "before",
-        error: null,
+        sideErrors: { before: null, after: null },
+        runtimeError: null,
         limit: null,
       };
     case "stage-changed":
@@ -117,33 +93,47 @@ export function diffComparisonReducer(
         ...state,
         stage: action.stage,
       };
-    case "parse-error":
+    case "parse-errors":
       return {
         ...state,
         status: "error",
         stage: null,
-        error: { kind: "parse", side: action.side, message: action.message },
+        sideErrors: {
+          before: action.errors.before ? { kind: "parse", message: action.errors.before } : null,
+          after: action.errors.after ? { kind: "parse", message: action.errors.after } : null,
+        },
+        runtimeError: null,
+        limit: null,
       };
     case "parse-timeout":
       return {
         ...state,
         status: "error",
         stage: null,
-        error: { kind: "timeout", stage: action.side, message: action.message },
+        sideErrors: {
+          ...state.sideErrors,
+          [action.side]: { kind: "parse-timeout", message: action.message },
+        },
+        runtimeError: null,
+        limit: null,
       };
     case "diff-error":
       return {
         ...state,
         status: "error",
         stage: null,
-        error: { kind: "diff", message: action.message },
+        sideErrors: { before: null, after: null },
+        runtimeError: { kind: "diff", message: action.message },
+        limit: null,
       };
     case "diff-timeout":
       return {
         ...state,
         status: "error",
         stage: null,
-        error: { kind: "timeout", stage: "diff", message: action.message },
+        sideErrors: { before: null, after: null },
+        runtimeError: { kind: "diff-timeout", message: action.message },
+        limit: null,
       };
     case "succeeded":
       return {
@@ -151,7 +141,8 @@ export function diffComparisonReducer(
         status: "success",
         stage: null,
         model: action.model,
-        error: null,
+        sideErrors: { before: null, after: null },
+        runtimeError: null,
         limit: null,
       };
     case "limit-exceeded":
@@ -160,36 +151,70 @@ export function diffComparisonReducer(
         status: "error",
         stage: null,
         model: null,
-        error: null,
+        sideErrors: { before: null, after: null },
+        runtimeError: null,
         limit: { nodeCount: action.nodeCount, limit: action.limit },
       };
   }
 }
 
-export function getSideErrorMessage(error: DiffError | null, side: DiffSide): string | null {
-  if (!error) return null;
-
-  if ((error.kind === "file" || error.kind === "parse") && error.side === side) {
-    return error.message;
-  }
-
-  if (error.kind === "timeout" && error.stage === side) {
-    return error.message;
-  }
-
-  return null;
+export function getSideError(state: DiffComparisonState, side: DiffSide): DiffSideError | null {
+  return state.sideErrors[side];
 }
 
-export function getGlobalErrorMessage(error: DiffError | null): string | null {
-  if (!error) return null;
+export function getGlobalErrorMessage(state: DiffComparisonState): string | null {
+  return state.runtimeError?.message ?? null;
+}
 
-  if (error.kind === "diff") {
-    return error.message;
+export function isInvalidInputError(
+  error: DiffSideError | null | undefined
+): error is Extract<DiffSideError, { kind: "parse" | "file" }> {
+  return error?.kind === "parse" || error?.kind === "file";
+}
+
+export function getStaleNotice(state: DiffComparisonState): string | null {
+  return state.model &&
+    (isInvalidInputError(state.sideErrors.before) || isInvalidInputError(state.sideErrors.after))
+    ? STALE_RESULT_NOTICE
+    : null;
+}
+
+export function getBadge(state: DiffComparisonState) {
+  if (state.limit) {
+    return { label: "Node limit exceeded", tone: "error" as const };
   }
 
-  if (error.kind === "timeout" && error.stage === "diff") {
-    return error.message;
+  if (state.status === "running") {
+    return { label: "Comparing", tone: "running" as const };
   }
 
-  return null;
+  if (isInvalidInputError(state.sideErrors.before) || isInvalidInputError(state.sideErrors.after)) {
+    return { label: "Invalid JSON", tone: "error" as const };
+  }
+
+  if (
+    state.runtimeError ||
+    state.status === "error" ||
+    state.sideErrors.before?.kind === "parse-timeout" ||
+    state.sideErrors.after?.kind === "parse-timeout"
+  ) {
+    return { label: "Failed", tone: "error" as const };
+  }
+
+  if (state.model) {
+    return {
+      label: state.model.summary.total === 0 ? "No differences" : "Ready",
+      tone: "success" as const,
+    };
+  }
+
+  return { label: "Idle", tone: "idle" as const };
+}
+
+export function getEmptyStateTitle(state: DiffComparisonState): string {
+  if (state.status === "error") {
+    return NO_RESULT_TITLE;
+  }
+
+  return "Compare two JSON documents";
 }

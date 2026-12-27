@@ -306,9 +306,9 @@ test("started clears side errors, runtime errors, and node limit while preservin
 
 test("limit-exceeded clears the model and errors and never shows the stale notice", async () => {
   const pipelineState = await runComparison(
-    stateWithTexts('{"n":1}', '{"n":2}'),
-    '{"n":1}',
-    '{"n":2}',
+    stateWithTexts('{"n":{"m":1}}', '{"n":{"m":2}}'),
+    '{"n":{"m":1}}',
+    '{"n":{"m":2}}',
     1
   );
 
