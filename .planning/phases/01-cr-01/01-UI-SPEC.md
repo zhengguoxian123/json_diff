@@ -1,10 +1,11 @@
 ---
 phase: "1"
 slug: "cr-01"
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: "2026-12-27"
+reviewed_at: "2026-12-27"
 ---
 
 # Phase 1 — CR-01 行为修复与测试覆盖 — UI Design Contract
@@ -40,7 +41,7 @@ shadcn gate: `components.json` is absent, but this repository already has an ins
 
 Enumerated by `find apps/www/node_modules/@mantine/core/esm/components -mindepth 1 -maxdepth 1 -type d | wc -l` — 102 component modules — `@mantine/core@8.3.14` — 2026-12-27.
 
-Without a provenance line this table is a **non-exhaustive** list of known-good components and never a closed allowlist — the executor may use anything the design system exports, and `gsd-ui-checker` Dimension 7 reports the missing line as a defect. Checking for a component outside the table is the expected path, not an exception.
+With the provenance line above, this table remains a **non-exhaustive** list of known-good components and never a closed allowlist — the executor may use anything the design system exports. Checking for a component outside the table is the expected path, not an exception.
 
 | Component | Import path | Notes |
 |-----------|-------------|-------|
@@ -192,21 +193,18 @@ Parser error detail default: show the raw parser message from `parseStrictJson` 
 
 ## UI Considerations
 
-Applicable state considerations resolved: 11 covered, 0 backstop, 0 unresolved.
+Applicable state considerations resolved: 21/21 probe items explicit, 0 backstop, 0 unresolved.
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
-| empty | form | ✅ covered | Empty Before/After textareas show `Paste Before JSON here...` and `Paste After JSON here...`; filenames remain hidden until selected. |
-| empty | media | ✅ covered | No-model parse/file failure renders only `No comparison result`; idle renders `Compare two JSON documents`; zero differences with Only changes On renders `No differences found`. |
-| loading | interactive-control | ✅ covered | During Compare, Compare shows `Comparing...`; inputs, file pickers, and Compare are disabled while view, filter, and viewport controls stay interactive. |
-| loading | media | ✅ covered | With a prior model, the old graph stays visible without dimming or extra labels and the badge reads `Comparing`; without a model, the existing Loader row shows the active stage. |
-| error | form | ✅ covered | Each invalid side renders an independent `role="alert"` with title and raw error message; dual errors coexist, and both clear at the next Compare start. |
-| error | media | ✅ covered | Global diff or worker failures show `Comparison error`; node limit uses existing `DiffLimitExceeded`; timeouts keep existing prompts; none show the stale notice. |
-| populated | media | ✅ covered | Valid results show the summary, legend, and default Canvas or selected Tree view; prior valid results remain intact while current input is invalid. |
-| partial | form | ✅ covered | One invalid side shows only that side error; both invalid sides show both errors; the other side stays clear; prior valid results and stale notice remain until recovery. |
-| overflow | static-content, list-collection | ✅ covered | At 360px, errors, notices, and badges wrap without clipping; filenames ellipsize; tree scrolls; page has no horizontal overflow. |
+| empty | form, media, list-collection | ✅ covered | Empty Before/After textareas show `Paste Before JSON here...` and `Paste After JSON here...`; no-model parse/file failure renders only `No comparison result`; idle renders `Compare two JSON documents`; zero differences with Only changes On render `No differences found` with no tree rows or graph items. |
+| loading | form, interactive-control, media, list-collection | ✅ covered | While comparing, textareas, file pickers, and Compare are disabled; Compare reads `Comparing...` and status text shows the active stage; with a prior model the old graph stays visible without dimming or extra labels and the badge reads `Comparing`; without a model the Loader row represents loading and no stale list is shown. |
+| error | form, interactive-control, media, list-collection | ✅ covered | Each invalid side renders an independent `role="alert"` with title and raw error message; global failures show `Comparison error`; node limit uses existing `DiffLimitExceeded`; timeouts keep existing prompts; none show the stale notice or partial summary, tree rows, or graph items; Compare re-enables for retry. |
+| populated | media, list-collection | ✅ covered | Valid results show the summary, legend, and default Canvas or selected Tree view; prior valid results remain intact while current input is invalid. |
+| partial | form, list-collection | ✅ covered | One invalid side shows only that side error; both invalid sides show both errors; the other side stays clear; prior valid summary, tree, and graph remain unchanged and no partial or newly parsed items are rendered. |
+| overflow | list-collection, static-content | ✅ covered | At 360px, errors, notices, and badges wrap without clipping; filenames ellipsize; result summary and tree rows scroll or wrap without horizontal clipping; the page has no horizontal overflow. |
 | zero-one-many | list-collection | ✅ covered | Zero differences show `No differences found` with Only changes On; one and many differences keep counts, legend, and filtered tree or canvas behavior unchanged. |
-| long-text | form, static-content | ✅ covered | Parser messages and notices use `word-break: break-word` or `overflow-wrap: anywhere`; filenames truncate with ellipsis and title tooltip; JSON textareas scroll vertically. |
+| long-text | form, interactive-control, static-content | ✅ covered | Parser messages and notices use `word-break: break-word` or `overflow-wrap: anywhere`; filenames truncate with ellipsis and title tooltip; JSON textareas scroll vertically; Compare CTA keeps fixed sizing while adjacent status copy does not clip the control. |
 
 ---
 
@@ -223,12 +221,12 @@ No third-party registry blocks are declared, so no `npx shadcn view` vetting is 
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending
+**Approval:** approved — 2026-12-27
