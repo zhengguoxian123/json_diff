@@ -70,7 +70,13 @@ export const useDiffComparison = (maxRenderableNodes: number) => {
     activeRunRef.current?.cancel();
     dispatch({ type: "started" });
 
-    const run = runDiffComparison(state.beforeText, state.afterText);
+    const run = runDiffComparison(state.beforeText, state.afterText, {
+      onStage: stage => {
+        if (runIdRef.current === runId) {
+          dispatch({ type: "stage-changed", stage });
+        }
+      },
+    });
     activeRunRef.current = run;
 
     const outcome = await run.promise;
@@ -83,8 +89,8 @@ export const useDiffComparison = (maxRenderableNodes: number) => {
       return;
     }
 
-    if (outcome.kind === "parse-error") {
-      dispatch({ type: "parse-error", side: outcome.side, message: outcome.message });
+    if (outcome.kind === "parse-errors") {
+      dispatch({ type: "parse-errors", errors: outcome.errors });
       return;
     }
 

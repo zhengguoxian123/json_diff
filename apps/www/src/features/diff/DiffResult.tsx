@@ -1,19 +1,27 @@
 import React from "react";
 import dynamic from "next/dynamic";
 import { Loader } from "@mantine/core";
-import type { DiffModel } from "jsoncrack-react";
+import type { ViewPort } from "react-zoomable-ui";
 import { DiffLegend } from "./DiffLegend";
 import { DiffLimitExceeded } from "./DiffLimitExceeded";
 import { DiffSummary } from "./DiffSummary";
 import { DiffTreeView } from "./DiffTreeView";
 import { getStageLabel } from "./messages";
-import { getGlobalErrorMessage, getSideErrorMessage } from "./state";
+import {
+  getBadge,
+  getEmptyStateTitle,
+  getGlobalErrorMessage,
+  getSideError,
+  getStaleNotice,
+  isInvalidInputError,
+} from "./state";
 import {
   CanvasFrame,
   CanvasPlaceholder,
   EmptyState,
   EmptyText,
   EmptyTitle,
+  ErrorTitle,
   FieldError,
   LoadingRow,
   OnlyChangesButton,
@@ -30,59 +38,82 @@ import {
   ViewOption,
   ViewSwitch,
 } from "./styles";
-import type { DiffComparisonStatus, DiffError, DiffNodeLimit, DiffStage } from "./types";
+import type { DiffComparisonState } from "./types";
 
 const DiffGraph = dynamic(() => import("./DiffGraphClient"), {
   ssr: false,
   loading: () => <CanvasPlaceholder>Loading diff graph...</CanvasPlaceholder>,
 });
 
+type DiffViewMode = "canvas" | "tree";
+
 interface DiffResultProps {
-  model: DiffModel | null;
-  status: DiffComparisonStatus;
-  stage: DiffStage | null;
-  error: DiffError | null;
-  limit: DiffNodeLimit | null;
+  state: DiffComparisonState;
   maxRenderableNodes: number;
+  viewMode: DiffViewMode;
+  onlyChanges: boolean;
+  onViewModeChange: (viewMode: DiffViewMode) => void;
+  onOnlyChangesChange: (onlyChanges: boolean) => void;
+  resetViewportToken: number;
+  centerOnLayout: boolean;
 }
 
-const getBadge = (
-  model: DiffModel | null,
-  status: DiffComparisonStatus,
-  error: DiffError | null,
-  limit: DiffNodeLimit | null
-): { label: string; tone: "idle" | "running" | "success" | "error" } => {
-  if (limit) return { label: "Node limit exceeded", tone: "error" };
-  if (status === "running") return { label: "Comparing", tone: "running" };
-  if (error) return { label: "Failed", tone: "error" };
-  if (model) {
-    return {
-      label: model.summary.total === 0 ? "No differences" : "Ready",
-      tone: "success",
-    };
-  }
-  return { label: "Idle", tone: "idle" };
-};
-
 export const DiffResult = ({
-  model,
-  status,
-  stage,
-  error,
-  limit,
+  state,
   maxRenderableNodes,
+  viewMode,
+  onlyChanges,
+  onViewModeChange,
+  onOnlyChangesChange,
+  resetViewportToken,
+  centerOnLayout,
 }: DiffResultProps) => {
-  const [viewMode, setViewMode] = React.useState<"canvas" | "tree">("canvas");
-  const [onlyChanges, setOnlyChanges] = React.useState(true);
-  const badge = getBadge(model, status, error, limit);
-  const globalError = getGlobalErrorMessage(error);
-  const beforeError = getSideErrorMessage(error, "before");
-  const afterError = getSideErrorMessage(error, "after");
-  const sideError = beforeError
-    ? { side: "Before", message: beforeError }
-    : afterError
-      ? { side: "After", message: afterError }
-      : null;
+  const { model, status, stage, limit } = state;
+  const badge = getBadge(state);
+  const staleNotice = getStaleNotice(state);
+  const globalError = getGlobalErrorMessage(state);
+  const beforeError = getSideError(state, "before");
+  const afterError = getSideError(state, "after");
+  const emptyStateTitle = getEmptyStateTitle(state);
+  const hasInvalidInputError = isInvalidInputError(beforeError) || isInvalidInputError(afterError);
+  const hasSideError = beforeError !== null || afterError !== null;
+
+  const canvasRef = React.useRef<HTMLDivElement | null>(null);
+  const viewportRef = React.useRef<ViewPort | null>(null);
+  const resetPendingRef = React.useRef(false);
+
+  const centerView = React.useCallback(() => {
+    const viewport = viewportRef.current;
+    const canvas = canvasRef.current?.querySelector(".jsoncrack-canvas") as HTMLElement | null;
+
+    if (!viewport || !canvas) return;
+
+    viewport.updateContainerSize();
+    viewport.camera?.centerFitElementIntoView(canvas);
+    resetPendingRef.current = false;
+  }, []);
+
+  React.useEffect(() => {
+    resetPendingRef.current = true;
+    centerView();
+  }, [resetViewportToken, centerView]);
+
+  React.useEffect(() => {
+    if (viewMode !== "canvas") {
+      viewportRef.current = null;
+    }
+  }, [viewMode]);
+
+  const handleViewportCreate = React.useCallback(
+    (viewport: ViewPort) => {
+      viewportRef.current = viewport;
+
+      if (resetPendingRef.current) {
+        centerView();
+      }
+    },
+    [centerView]
+  );
 
   return (
     <ResultSection aria-labelledby="diff-result-title" data-testid="diff-result-section">
@@ -98,17 +129,15 @@ export const DiffResult = ({
           <DiffLimitExceeded nodeCount={limit.nodeCount} limit={limit.limit} />
         ) : model ? (
           <>
-            {error ? (
+            {staleNotice ? (
               <StaleNotice role="status" data-testid="stale-result-notice">
-                {sideError
-                  ? `${sideError.side} input has an error. Showing the previous valid comparison.`
-                  : "The latest comparison failed. Showing the previous valid comparison."}
+                {staleNotice}
               </StaleNotice>
             ) : null}
 
-            {globalError ? (
+            {globalError && !staleNotice ? (
               <FieldError role="alert" data-testid="diff-error">
-                <strong>Comparison error</strong>
+                <ErrorTitle>Comparison error</ErrorTitle>
                 <span>{globalError}</span>
               </FieldError>
             ) : null}
@@ -120,7 +149,7 @@ export const DiffResult = ({
                   $active={viewMode === "canvas"}
                   aria-pressed={viewMode === "canvas"}
                   data-testid="diff-view-canvas"
-                  onClick={() => setViewMode("canvas")}
+                  onClick={() => onViewModeChange("canvas")}
                 >
                   Canvas
                 </ViewOption>
@@ -129,7 +158,7 @@ export const DiffResult = ({
                   $active={viewMode === "tree"}
                   aria-pressed={viewMode === "tree"}
                   data-testid="diff-view-tree"
-                  onClick={() => setViewMode("tree")}
+                  onClick={() => onViewModeChange("tree")}
                 >
                   Tree
                 </ViewOption>
@@ -139,7 +168,7 @@ export const DiffResult = ({
                 role="switch"
                 aria-checked={onlyChanges}
                 data-testid="only-changes-toggle"
-                onClick={() => setOnlyChanges(current => !current)}
+                onClick={() => onOnlyChangesChange(!onlyChanges)}
               >
                 <SwitchTrack $checked={onlyChanges} aria-hidden="true">
                   <SwitchThumb $checked={onlyChanges} />
@@ -163,7 +192,7 @@ export const DiffResult = ({
                 </EmptyText>
               </EmptyState>
             ) : viewMode === "canvas" ? (
-              <CanvasFrame data-testid="diff-graph">
+              <CanvasFrame ref={canvasRef} data-testid="diff-graph">
                 <DiffGraph
                   model={model}
                   onlyChanges={onlyChanges}
@@ -171,7 +200,8 @@ export const DiffResult = ({
                   theme="light"
                   layoutDirection="RIGHT"
                   showGrid
-                  centerOnLayout
+                  centerOnLayout={centerOnLayout}
+                  onViewportCreate={handleViewportCreate}
                   style={{ height: "100%" }}
                 />
               </CanvasFrame>
@@ -184,30 +214,34 @@ export const DiffResult = ({
             <Loader size="sm" color="brightBlue" />
             <span>{getStageLabel(stage)}</span>
           </LoadingRow>
-        ) : (
+        ) : hasInvalidInputError ? (
+          <EmptyState data-testid="diff-empty-state">
+            <EmptyTitle>{emptyStateTitle}</EmptyTitle>
+          </EmptyState>
+        ) : globalError ? (
           <>
-            {globalError ? (
-              <FieldError role="alert" data-testid="diff-error">
-                <strong>Comparison error</strong>
-                <span>{globalError}</span>
-              </FieldError>
-            ) : null}
-            <EmptyState
-              data-testid="diff-empty-state"
-              data-error-side={beforeError ? "before" : afterError ? "after" : undefined}
-            >
-              <EmptyTitle>
-                {error ? "No comparison result" : "Compare two JSON documents"}
-              </EmptyTitle>
+            <FieldError role="alert" data-testid="diff-error">
+              <ErrorTitle>Comparison error</ErrorTitle>
+              <span>{globalError}</span>
+            </FieldError>
+            <EmptyState data-testid="diff-empty-state">
+              <EmptyTitle>{emptyStateTitle}</EmptyTitle>
               <EmptyText>
-                {sideError
-                  ? `${sideError.side} input has an error (${sideError.message}). Fix it and compare again.`
-                  : globalError
-                    ? "No partial result was produced. Fix the input and compare again."
-                    : "Paste JSON into both fields or choose local .json files, then select Compare."}
+                No partial result was produced. Fix the input and compare again.
               </EmptyText>
             </EmptyState>
           </>
+        ) : hasSideError ? (
+          <EmptyState data-testid="diff-empty-state">
+            <EmptyTitle>{emptyStateTitle}</EmptyTitle>
+          </EmptyState>
+        ) : (
+          <EmptyState data-testid="diff-empty-state">
+            <EmptyTitle>{emptyStateTitle}</EmptyTitle>
+            <EmptyText>
+              Paste JSON into both fields or choose local .json files, then select Compare.
+            </EmptyText>
+          </EmptyState>
         )}
       </ResultBody>
     </ResultSection>

@@ -1,3 +1,4 @@
+import { getGlobalErrorMessage, getSideError } from "./state";
 import type { DiffComparisonState, DiffStage } from "./types";
 
 export const getStageLabel = (stage: DiffStage | null): string => {
@@ -25,7 +26,11 @@ export const getComparisonStatusText = (state: DiffComparisonState): string => {
     return "Comparison failed: node limit exceeded.";
   }
 
-  if (state.error) {
+  if (
+    getSideError(state, "before") ||
+    getSideError(state, "after") ||
+    getGlobalErrorMessage(state)
+  ) {
     return state.model
       ? "Comparison failed. Previous valid result is still shown."
       : "Comparison failed.";

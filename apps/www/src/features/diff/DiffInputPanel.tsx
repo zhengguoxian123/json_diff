@@ -14,7 +14,7 @@ import {
   PanelTitle,
   VisuallyHiddenFileInput,
 } from "./styles";
-import type { DiffSide } from "./types";
+import type { DiffSide, DiffSideError } from "./types";
 
 interface DiffInputPanelProps {
   side: DiffSide;
@@ -22,7 +22,7 @@ interface DiffInputPanelProps {
   hint: string;
   value: string;
   fileName: string | null;
-  errorMessage: string | null;
+  error: DiffSideError | null;
   disabled: boolean;
   onChange: (value: string) => void;
   onSelectFile: (file: File) => void;
@@ -34,11 +34,13 @@ export const DiffInputPanel = ({
   hint,
   value,
   fileName,
-  errorMessage,
+  error,
   disabled,
   onChange,
   onSelectFile,
 }: DiffInputPanelProps) => {
+  const errorId = `${side}-error`;
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
@@ -76,6 +78,8 @@ export const DiffInputPanel = ({
       <JsonTextarea
         id={`${side}-json`}
         aria-label={`${label} JSON input`}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
         data-testid={`${side}-input`}
         value={value}
         placeholder={`Paste ${label} JSON here...`}
@@ -84,10 +88,11 @@ export const DiffInputPanel = ({
         onChange={event => onChange(event.currentTarget.value)}
       />
 
-      {errorMessage ? (
-        <FieldError role="alert" data-testid={`${side}-error`}>
+      {error ? (
+        <FieldError id={errorId} role="alert" data-testid={`${side}-error`}>
           <ErrorTitle>{label} input error</ErrorTitle>
-          <span>{errorMessage}</span>
+          <span>{error.message}</span>
+          {error.kind === "parse" ? <span>Fix this input and select Compare again.</span> : null}
         </FieldError>
       ) : null}
     </InputPanel>

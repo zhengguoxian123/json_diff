@@ -1,12 +1,12 @@
 import React from "react";
 import Head from "next/head";
 import { Button } from "@mantine/core";
+import type { DiffModel } from "jsoncrack-react";
 import { SUPPORTED_LIMIT } from "../../constants/graph";
 import PageLayout from "../../layout/PageLayout";
 import { DiffInputPanel } from "./DiffInputPanel";
 import { DiffResult } from "./DiffResult";
 import { getComparisonStatusText } from "./messages";
-import { getSideErrorMessage } from "./state";
 import {
   ActionsRow,
   DiffForm,
@@ -19,12 +19,27 @@ import {
 } from "./styles";
 import { useDiffComparison } from "./useDiffComparison";
 
+type DiffViewMode = "canvas" | "tree";
+
 export const DiffPage = () => {
   const maxRenderableNodes = Number.isFinite(SUPPORTED_LIMIT) ? SUPPORTED_LIMIT : 1500;
   const { state, isRunning, setText, selectFile, compare } = useDiffComparison(maxRenderableNodes);
+  const [viewMode, setViewMode] = React.useState<DiffViewMode>("canvas");
+  const [onlyChanges, setOnlyChanges] = React.useState(true);
+  const [resetViewportToken, setResetViewportToken] = React.useState(0);
+  const [compareStartModel, setCompareStartModel] = React.useState<DiffModel | null>(null);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (isRunning) {
+      return;
+    }
+
+    setCompareStartModel(state.model);
+    setViewMode("canvas");
+    setOnlyChanges(true);
+    setResetViewportToken(token => token + 1);
     void compare();
   };
 
@@ -60,7 +75,7 @@ export const DiffPage = () => {
               hint="Original JSON"
               value={state.beforeText}
               fileName={state.beforeFileName}
-              errorMessage={getSideErrorMessage(state.error, "before")}
+              error={state.sideErrors.before}
               disabled={isRunning}
               onChange={value => setText("before", value)}
               onSelectFile={file => {
@@ -73,7 +88,7 @@ export const DiffPage = () => {
               hint="Updated JSON"
               value={state.afterText}
               fileName={state.afterFileName}
-              errorMessage={getSideErrorMessage(state.error, "after")}
+              error={state.sideErrors.after}
               disabled={isRunning}
               onChange={value => setText("after", value)}
               onSelectFile={file => {
@@ -106,12 +121,14 @@ export const DiffPage = () => {
         </DiffForm>
 
         <DiffResult
-          model={state.model}
-          status={state.status}
-          stage={state.stage}
-          error={state.error}
-          limit={state.limit}
+          state={state}
           maxRenderableNodes={maxRenderableNodes}
+          viewMode={viewMode}
+          onlyChanges={onlyChanges}
+          onViewModeChange={setViewMode}
+          onOnlyChangesChange={setOnlyChanges}
+          resetViewportToken={resetViewportToken}
+          centerOnLayout={!(compareStartModel !== null && state.model !== compareStartModel)}
         />
       </DiffMain>
     </PageLayout>
