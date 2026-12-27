@@ -695,22 +695,22 @@ For runtime tests, use a fake worker plus a fake timer map; advance to `9_999` t
 
 **If this table is empty:** Not applicable; A1 is the only unexercised placement assumption. All other claims were verified from repository files/probes or cited from the approved specs.
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Does `centerOnLayout` auto-fit override D-16 on very different graphs?**
+1. **Does `centerOnLayout` auto-fit override D-16 on very different graphs?** (RESOLVED)
    - What we know: `JSONCrack` auto-fits on first layout and when layout area changes by more than 70% (`[VERIFIED: packages/jsoncrack-react/src/JSONCrackComponent.tsx:299-331]`).
    - What's unclear: Whether the Phase 1 browser test will exercise a sufficiently large layout change while the user pans/zooms during Compare.
-   - Recommendation: Implement the explicit Compare-start reset now; in browser regression, use two materially different valid inputs and pan/zoom during Compare. If the auto-fit overrides the user's latest viewport, add a narrow one-shot auto-fit suppression after the initial layout rather than changing view/filter reset semantics.
+   - Resolution: Suppress the large-layout auto-fit inside the diff feature without modifying the shared renderer. `DiffPage` records the model present when Compare starts; `DiffResult` passes `centerOnLayout={!(compareStartModel !== null && state.model !== compareStartModel)}` to `DiffGraph`. The first result still auto-fits its initial layout, a Compare-start Canvas remount still centers once, and any result arriving after a comparison that started with an existing model disables the >70% auto-fit so in-run pan/zoom survives (D-16). Browser regression uses two materially different graphs and pans/zooms during Compare, asserting the viewport transform survives. Encoded in `01-01-PLAN.md` Task 2 and `01-02-PLAN.md` Task 2.
 
-2. **How should a prior runtime error interact with a later file selection error before Compare?**
+2. **How should a prior runtime error interact with a later file selection error before Compare?** (RESOLVED)
    - What we know: UI-SPEC says existing side errors, global errors, and stale notice remain visible during editing until Compare; it specifies combined side error + file error but not runtime error + file error (`[VERIFIED: .planning/phases/01-cr-01/01-UI-SPEC.md:138-145]`).
    - What's unclear: Whether the badge should prioritize `Invalid JSON` over `Failed` when both slots are non-null.
-   - Recommendation: Preserve both slots until Compare, use deterministic priority `Node limit exceeded` > `Comparing` > `Invalid JSON` > `Failed` > `Ready/No differences` > `Idle`, and make stale notice depend only on `model` + invalid side error. This keeps state lossless and D-01/D-02 semantics intact.
+   - Resolution: Preserve both slots until Compare, use deterministic priority `Node limit exceeded` > `Comparing` > `Invalid JSON` > `Failed` > `Ready/No differences` > `Idle`, and derive the stale notice only from `model` + invalid side error. This keeps state lossless under D-01/D-02. Encoded in `01-01-PLAN.md` selectors/truths.
 
-3. **Should Phase 1 add CI/test scripts for the new Node tests?**
+3. **Should Phase 1 add CI/test scripts for the new Node tests?** (RESOLVED)
    - What we know: No root/package `test` script or Turbo `test` task exists; CI runs only lint and build (`[VERIFIED: .planning/codebase/TESTING.md:40-42]` documents no `test`/`test:*` script and no `test` task; `[VERIFIED: turbo.json:1-35]`; `[VERIFIED: .github/workflows/pull-request.yml:52-56]`).
    - What's unclear: Whether the user wants CI scope expanded in this phase.
-   - Recommendation: Keep the new tests as direct `node --test` commands in the phase gate; add a root script only if the user explicitly wants CI wiring. Do not add a third-party runner.
+   - Resolution: Do not expand CI scope in Phase 1. Keep the new tests as direct `node --test` commands in the plan gates and add no root/package test script or third-party runner; CI wiring, if wanted later, is a separate change. Encoded in `01-01-PLAN.md` and `01-02-PLAN.md` verification commands.
 
 ## Environment Availability
 

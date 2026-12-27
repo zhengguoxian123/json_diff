@@ -20,11 +20,16 @@ JSON Diff 基线已在仓库中实现。本路线图包含一个交付与验证�
   3. 首次比较即输入非法时，结果区域显示空状态和出错侧的解析错误，且不显示旧结果提示；两侧均恢复合法并再次触发 Compare 后，两侧错误与旧结果提示消失且结果更新（包括差异数为零）；超时或节点上限失败沿用现有失败提示，不显示旧结果提示。
   4. CR-01 `node:test` 自动化测试通过，现有 `diff-model.test.mjs`、`check-diff.ts`、`pnpm turbo run lint` 与 `pnpm turbo run build` 通过且无回归。
   5. 浏览器验证通过 AC-CR01-1~AC-CR01-4，以及 AC-010 与 S-01 回归；现有 Diff 基线行为（比较语义、视图/过滤、节点上限、本地计算、零持久化）保持不变。
-**Plans**: TBD
+**Plans**: 2 plans
+**Wave 1**
+- [ ] 01-01-PLAN.md — CR-01 core state/worker/runtime and UI vertical slice
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 01-02-PLAN.md — CR-01 runtime/worker tests, responsive CSS, full regression and browser acceptance
 **UI hint**: yes
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. CR-01 行为修复与测试覆盖 | 0/TBD | Not started | - |
+| 1. CR-01 行为修复与测试覆盖 | 0/2 | Not started | - |
